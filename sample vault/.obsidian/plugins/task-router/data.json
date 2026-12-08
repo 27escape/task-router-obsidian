@@ -8,13 +8,8 @@
   "quiet": 15,
   "openQuiet": 60,
   "startupPause": 30,
-  "excluded": [
-    "Templates"
-  ],
-  "primary": {
-    "id": "1vw2u4mtdvwn",
-    "name": "Windows PC 1vw2"
-  },
+  "excluded": ["Templates"],
+  "primary": null,
   "preview": false,
   "firstRunDone": true
 }
