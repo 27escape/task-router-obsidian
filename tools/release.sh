@@ -213,22 +213,32 @@ NOTES="docs/release-notes/$VERSION.md"
 
 say "$NAME $VERSION (manifest: $CURRENT, branch: $BRANCH)$([ "$DRY" = 1 ] && echo ', dry run')"
 
-# ---- 0. the sample vault, back as committed: testing in it changes its Obsidian settings (plugin data, workspace),
-# which shouldn't go out with a release. Only tracked files under its .obsidian folder; notes are left alone.
-SAMPLE_CFG="sample vault/.obsidian"
-if [ -d "$SAMPLE_CFG" ] && [ -n "$(git status --porcelain -- "$SAMPLE_CFG" | grep -v '^??')" ]; then
-  say "Sample vault settings changed by testing"
-  git status --short -- "$SAMPLE_CFG" | grep -v '^??' | sed 's/^/   /'
-  ask "Put them back as committed?"
-  run git restore --staged --worktree -- "$SAMPLE_CFG"
+# ---- 0. the sample vault, back as committed: trying TaskRouter in it moves tasks between its notes, may add notes
+# (a daily note), and changes its Obsidian settings; none of that should go out with a release. Tracked files are
+# restored, new files removed, and the move log and window layout (not tracked) cleared. The build in its plugin
+# folder stays (tools/build.mjs puts it there; not tracked). Commit any change you meant to keep before releasing.
+SAMPLE_DIR="sample vault"
+if [ -d "$SAMPLE_DIR" ]; then
+  SAMPLE_JUNK=("$SAMPLE/move-log.json" "$SAMPLE_DIR/.obsidian/workspace.json" "$SAMPLE_DIR/.obsidian/workspace-mobile.json")
+  SAMPLE_LEFT=()
+  for f in "${SAMPLE_JUNK[@]}"; do [ -e "$f" ] && SAMPLE_LEFT+=("$f"); done
+  if [ -n "$(git status --porcelain -- "$SAMPLE_DIR")" ] || [ "${#SAMPLE_LEFT[@]}" -gt 0 ]; then
+    say "Sample vault changed by testing"
+    git status --short -- "$SAMPLE_DIR" | sed 's/^/   /'
+    for f in "${SAMPLE_LEFT[@]}"; do echo "   (log / layout) $f"; done
+    ask "Put the sample vault back as committed?"
+    run git restore --staged --worktree -- "$SAMPLE_DIR"
+    run git clean -fdq -- "$SAMPLE_DIR"
+    [ "${#SAMPLE_LEFT[@]}" -eq 0 ] || run rm -f "${SAMPLE_LEFT[@]}"
+  fi
 fi
 
 # ---- 1. checks
 say "Checks"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$VERSION' isn't a release version (X.Y.Z; betas aren't released)"
 [ "$BRANCH" != HEAD ] || fail "not on a branch"
-# (a dry run hasn't put the sample vault's settings back, so they don't count here)
-DIRTY=$(git status --porcelain | { if [ "$DRY" = 1 ]; then grep -v "^ *[MDA]  *\"\{0,1\}$SAMPLE_CFG" || true; else cat; fi; })
+# (a dry run hasn't put the sample vault back, so its changes don't count here)
+DIRTY=$(git status --porcelain | { if [ "$DRY" = 1 ]; then grep -v "^.. \"\{0,1\}$SAMPLE_DIR" || true; else cat; fi; })
 [ -z "$DIRTY" ] || { echo "$DIRTY" | sed 's/^/   /'; fail "the working tree has changes: commit or stash them first"; }
 [ -f "$NOTES" ] || fail "no release notes for $VERSION: write $NOTES first"
 git remote get-url origin >/dev/null 2>&1 || fail "no GitHub remote \"origin\""
