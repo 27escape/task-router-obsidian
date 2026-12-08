@@ -1,6 +1,8 @@
 # TaskRouter
 
-An Obsidian plugin: jot a task wherever you are writing, tag it with where it belongs, and TaskRouter moves it into the note that collects tasks for that tag — newest first under a `## Tasks` heading — leaving a link behind where you wrote it.
+There are other task routers for Obsidian, but this one fits my need: when I write meeting notes I create tasks, but those tasks really belong in a specific note.
+I create a target note with a `taskrouter` property, whose value (or list of values) is the tag I use on tasks in my meeting notes.
+Each task is then moved to the note that needs it. The meeting note keeps a link to where the task went, and the task gets a link back to where it was written, so nothing is lost.
 
 > [!NOTE]
 > **0.1.1:** passes Obsidian's automated code review, ready for the Community directory. See [the release notes](docs/release-notes/0.1.1.md).
