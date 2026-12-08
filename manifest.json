@@ -1,7 +1,7 @@
 {
   "id": "task-router",
   "name": "TaskRouter",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.5.7",
   "description": "Moves tagged tasks into the note that collects them, newest first under a Tasks heading, and leaves a link behind where you wrote them.",
   "author": "Kevin Mulholland",
