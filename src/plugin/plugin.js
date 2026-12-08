@@ -82,20 +82,22 @@ class TaskRouterPlugin extends Plugin {
   }
 
   async afterLayout() {
+    this.laidOut = true;
     await this.firstRun();
     this.baselineOpenNotes(); // typing during the start-up pause still counts as typed here
-    const start = () => {
-      if (this.readyTimer || this.ready) return;
-      this.readyTimer = window.setTimeout(() => this.becomeReady(), this.settings.startupPause * 1000);
-    };
-    // wait for Obsidian's note index, then the start-up pause (spec 6)
-    if (this.app.metadataCache.resolved) start();
-    this.registerEvent(this.app.metadataCache.on('resolved', start));
+    // routes straight away (the commands work from now on); rebuilt whenever Obsidian finishes indexing changes.
+    // Obsidian's first "resolved" can come before this point, so the start-up pause doesn't wait for it (spec 6).
+    await this.rules.refresh();
+    this.rebuildRoutes(false);
+    this.registerEvent(this.app.metadataCache.on('resolved', () => this.routesSoon()));
+    this.readyTimer = window.setTimeout(() => this.becomeReady(), this.settings.startupPause * 1000);
   }
 
   async becomeReady() {
     this.readyTimer = null;
+    if (this.ready) return;
     await this.rules.refresh();
+    this.routes.clashes = new Map(); // so every clash gets its Notice, once the vault has settled
     this.rebuildRoutes(true);
     this.ready = true;
     this.registerInterval(window.setInterval(() => this.tick(), TR_TICK_MS));
@@ -143,11 +145,11 @@ class TaskRouterPlugin extends Plugin {
 
   /** Rebuild the routes a moment after properties change (many changes at once rebuild once). */
   routesSoon() {
-    if (!this.ready) return;
+    if (!this.laidOut) return;
     if (this.routesTimer) window.clearTimeout(this.routesTimer);
     this.routesTimer = window.setTimeout(() => {
       this.routesTimer = null;
-      this.rebuildRoutes(true);
+      this.rebuildRoutes(this.ready); // no clash Notices during the start-up pause
     }, 1000);
   }
 

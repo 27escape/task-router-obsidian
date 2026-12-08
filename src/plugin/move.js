@@ -73,6 +73,7 @@ Object.assign(TaskRouterPlugin.prototype, {
   /** "Route tasks in this note now": ignores the timers and the typed-here rule; still not under the cursor. */
   async routeNoteNow(file) {
     if (this.isExcluded(file.path)) return new Notice(`TaskRouter: ${noteName(file.path)} is in an excluded folder.`);
+    this.rebuildRoutes(false);
     const text = await readNote(this.app, file);
     const p = planNote(text, { path: file.path, routes: this.routes.routes, claims: this.routes.claims, rules: this.rules.current() });
     this.setAmbiguous(file.path, p.ambiguous);
@@ -86,6 +87,7 @@ Object.assign(TaskRouterPlugin.prototype, {
 
   /** "Route tasks in the whole vault": a preview list first, then the moves on confirmation. */
   async routeVault() {
+    this.rebuildRoutes(false);
     const rows = [];
     const rules = this.rules.current();
     for (const f of this.app.vault.getMarkdownFiles()) {

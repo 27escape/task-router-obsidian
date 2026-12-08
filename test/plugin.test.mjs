@@ -166,3 +166,14 @@ test('a closed note moves straight away once closed; excluded folders never move
   await settle(plugin);
   assert.equal(text('Templates/T.md'), '- [ ] Template task #task #acme\n');
 });
+
+test('the commands work straight after start-up, before the start-up pause and without Obsidian\'s index signal', async () => {
+  const app = makeApp({ 'Acme Widgets.md': ACME, 'Daily.md': '- [ ] Already here #task #acme\n' });
+  const plugin = await loadPlugin(app, { ...LIVE }); // becomeReady not called: still in the start-up pause
+  assert.equal(plugin.ready, false);
+  assert.ok(plugin.routes.routes.has('acme'), 'routes built at start-up');
+  app.workspace.open('Daily.md').cursor = { line: 1, ch: 0 }; // not on the task
+  await plugin.routeNoteNow(app.vault.getAbstractFileByPath('Daily.md'));
+  assert.match(app.vault.files.get('Daily.md'), /^- ↪ \[\[Acme Widgets#\^tr-/);
+  assert.match(app.notices.at(-1), /1 task moved/, app.notices.join(' / '));
+});

@@ -99,7 +99,6 @@ export function makeApp(notes = {}) {
   app.vault = vault;
 
   const mc = new Events();
-  mc.resolved = true;
   mc.getFileCache = (f) => ({ frontmatter: frontmatter(vault.files.get(f.path)) });
   app.metadataCache = mc;
 
