@@ -1,0 +1,13 @@
+# build output, local logs
+dist/
+node_modules/
+
+# sample vault: keep its plugin settings, but not the build (tools/build.mjs copies it there),
+# the move log, or the files Obsidian writes when you open it
+/sample vault/.obsidian/plugins/task-router/main.js
+/sample vault/.obsidian/plugins/task-router/styles.css
+/sample vault/.obsidian/plugins/task-router/manifest.json
+/sample vault/.obsidian/plugins/task-router/move-log.json
+/sample vault/.obsidian/workspace*.json
+/sample vault/.obsidian/graph.json
+/sample vault/.trash/

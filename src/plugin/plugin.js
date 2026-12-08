@@ -1,0 +1,190 @@
+/* ---- The plugin: settings, start-up, routes and commands --------------------------------------------------------
+ * Other files add methods with Object.assign(TaskRouterPlugin.prototype, { … }): watch.js (when to move),
+ * move.js (moving, undo), problems.js (the problems panel and status), settings.js (the settings page). */
+
+const TR_DEFAULTS = {
+  rulesFrom: 'own', // 'tasks' | 'own' (first run: 'tasks' when the Tasks plugin is on)
+  taskTag: '',
+  dateFormat: 'emoji', // 'emoji' | 'dataview'
+  heading: 'Tasks',
+  stubPrefix: '↪',
+  linkBack: true,
+  quiet: 15,
+  openQuiet: 60,
+  startupPause: 30,
+  excluded: [],
+  primary: null, // { id, name } of the primary router
+  preview: true,
+  firstRunDone: false,
+};
+const TR_TIMES = [15, 30, 45, 60];
+const TR_TICK_MS = 5000;
+
+class TaskRouterPlugin extends Plugin {
+  async onload() {
+    await this.loadSettings();
+    this.device = thisDevice(this.app);
+    this.log = new MoveLog(this);
+    await this.log.load();
+    this.rules = new TaskRouterRules(this);
+    this.routes = buildRoutes([]);
+    this.ready = false;
+    this.ambiguous = new Map(); // path → [{ i, line, tags }]
+    this.failed = []; // { time, source, target, message }
+    this.initWatch();
+
+    this.registerView(TR_PROBLEMS_VIEW, (leaf) => new ProblemsView(leaf, this));
+    this.addSettingTab(new TaskRouterSettingTab(this.app, this));
+    this.addRibbonIcon('route', 'TaskRouter: show problems', () => this.showProblems());
+    if (!Platform.isMobile) {
+      this.statusEl = this.addStatusBarItem();
+      this.statusEl.addClass('task-router-status', 'mod-clickable');
+      this.registerDomEvent(this.statusEl, 'click', () => this.showProblems());
+    }
+    this.addCommands();
+
+    this.app.workspace.onLayoutReady(() => this.afterLayout());
+  }
+
+  onunload() {
+    this.ready = false;
+    if (this.readyTimer) window.clearTimeout(this.readyTimer);
+    if (this.routesTimer) window.clearTimeout(this.routesTimer);
+  }
+
+  async loadSettings() {
+    const saved = (await this.loadData()) || {};
+    this.settings = Object.assign({}, TR_DEFAULTS, saved);
+    for (const k of ['quiet', 'openQuiet', 'startupPause']) if (!TR_TIMES.includes(Number(this.settings[k]))) this.settings[k] = TR_DEFAULTS[k];
+    if (!Array.isArray(this.settings.excluded)) this.settings.excluded = [];
+  }
+
+  async saveSettings() {
+    await this.saveData(this.settings);
+  }
+
+  /** Another device changed the settings (they sync with the vault): use them. */
+  async onExternalSettingsChange() {
+    await this.loadSettings();
+    await this.rules.refresh();
+    this.rebuildRoutes(false);
+  }
+
+  /** Is this device the primary router? */
+  isPrimary() {
+    return !!(this.settings.primary && this.settings.primary.id === this.device.id);
+  }
+
+  async makePrimary() {
+    this.settings.primary = { id: this.device.id, name: this.device.name };
+    await this.saveSettings();
+    new Notice(`TaskRouter: ${this.device.name} is now the primary router.`);
+  }
+
+  async afterLayout() {
+    await this.firstRun();
+    this.baselineOpenNotes(); // typing during the start-up pause still counts as typed here
+    const start = () => {
+      if (this.readyTimer || this.ready) return;
+      this.readyTimer = window.setTimeout(() => this.becomeReady(), this.settings.startupPause * 1000);
+    };
+    // wait for Obsidian's note index, then the start-up pause (spec 6)
+    if (this.app.metadataCache.resolved) start();
+    this.registerEvent(this.app.metadataCache.on('resolved', start));
+  }
+
+  async becomeReady() {
+    this.readyTimer = null;
+    await this.rules.refresh();
+    this.rebuildRoutes(true);
+    this.ready = true;
+    this.registerInterval(window.setInterval(() => this.tick(), TR_TICK_MS));
+    this.registerInterval(window.setInterval(() => this.rules.refresh(), 2 * 60 * 1000));
+  }
+
+  /** First run: task rules from Tasks when it is on, the templates folders excluded, preview mode on. */
+  async firstRun() {
+    if (this.settings.firstRunDone) return;
+    this.settings.rulesFrom = tasksPluginOn(this.app) ? 'tasks' : 'own';
+    for (const f of templateFolders(this.app)) if (!this.settings.excluded.includes(f)) this.settings.excluded.push(f);
+    this.settings.preview = true;
+    this.settings.firstRunDone = true;
+    await this.saveSettings();
+  }
+
+  /** Is this note in an excluded folder (or not a Markdown note)? */
+  isExcluded(path) {
+    if (!/\.md$/i.test(path)) return true;
+    return this.settings.excluded.some((f) => {
+      const d = String(f || '').replace(/^\/+|\/+$/g, '');
+      return d && (path === d || path.startsWith(d + '/'));
+    });
+  }
+
+  /** Rebuild the routes from every note's taskrouter property; notify about clashes that appeared or cleared. */
+  rebuildRoutes(notify = true) {
+    const entries = [];
+    for (const f of this.app.vault.getMarkdownFiles()) {
+      const fm = (this.app.metadataCache.getFileCache(f) || {}).frontmatter;
+      if (fm && Object.prototype.hasOwnProperty.call(fm, TR_PROPERTY)) entries.push({ path: f.path, value: fm[TR_PROPERTY] });
+    }
+    const before = this.routes.clashes;
+    this.routes = buildRoutes(entries);
+    if (notify) {
+      const ch = clashChanges(before, this.routes.clashes);
+      for (const t of ch.appeared) {
+        const names = this.routes.clashes.get(t).map((p) => noteName(p)).join(' and ');
+        new Notice(`TaskRouter: #${t} is claimed by ${names}, so tasks tagged #${t} won't move until only one note claims it.`);
+      }
+      for (const t of ch.cleared) if (this.routes.routes.has(t)) new Notice(`TaskRouter: #${t} now routes to ${noteName(this.routes.routes.get(t))}.`);
+    }
+    this.refreshProblems();
+  }
+
+  /** Rebuild the routes a moment after properties change (many changes at once rebuild once). */
+  routesSoon() {
+    if (!this.ready) return;
+    if (this.routesTimer) window.clearTimeout(this.routesTimer);
+    this.routesTimer = window.setTimeout(() => {
+      this.routesTimer = null;
+      this.rebuildRoutes(true);
+    }, 1000);
+  }
+
+  addCommands() {
+    this.addCommand({ id: 'route-note-now', name: 'Route tasks in this note now', checkCallback: (check) => {
+      const f = this.app.workspace.getActiveFile();
+      if (!f || f.extension !== 'md') return false;
+      if (!check) this.routeNoteNow(f);
+      return true;
+    } });
+    this.addCommand({ id: 'route-vault', name: 'Route tasks in the whole vault', callback: () => this.routeVault() });
+    this.addCommand({ id: 'show-problems', name: 'Show problems', callback: () => this.showProblems() });
+    this.addCommand({ id: 'show-log', name: 'Show move log', callback: () => new MoveLogModal(this.app, this).open() });
+    this.addCommand({ id: 'undo-last-move', name: 'Undo last move', callback: () => this.undoLast() });
+    this.addCommand({ id: 'make-primary', name: 'Make this device the primary router', callback: () => this.makePrimary() });
+  }
+}
+
+/** A note's name for messages: its file name without the folder and .md. */
+const noteName = (path) => String(path).split('/').pop().replace(/\.md$/i, '');
+
+/** The templates folders in use: Obsidian's core Templates plugin and Templater. */
+function templateFolders(app) {
+  const out = [];
+  try {
+    const core = app.internalPlugins && app.internalPlugins.getPluginById && app.internalPlugins.getPluginById('templates');
+    const f = core && core.enabled && core.instance && core.instance.options && core.instance.options.folder;
+    if (f) out.push(String(f).replace(/^\/+|\/+$/g, ''));
+  } catch (e) {
+    /* not available */
+  }
+  try {
+    const t = app.plugins && app.plugins.plugins && app.plugins.plugins['templater-obsidian'];
+    const f = t && t.settings && t.settings.templates_folder;
+    if (f) out.push(String(f).replace(/^\/+|\/+$/g, ''));
+  } catch (e) {
+    /* not available */
+  }
+  return [...new Set(out.filter(Boolean))];
+}

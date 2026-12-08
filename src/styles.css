@@ -1,0 +1,32 @@
+/* TaskRouter: the problems panel, pop-ups and status bar item. Obsidian's own colours and sizes throughout. */
+.task-router-hidden {
+  display: none;
+}
+.task-router-status {
+  color: var(--text-warning);
+}
+.task-router-problems h4 {
+  margin: var(--size-4-4) 0 var(--size-4-2);
+}
+.task-router-problems ul,
+.task-router-list {
+  padding-inline-start: var(--size-4-5);
+  margin: 0;
+}
+.task-router-problems li,
+.task-router-list li {
+  margin-bottom: var(--size-4-1);
+  overflow-wrap: anywhere;
+}
+.task-router-none,
+.task-router-note {
+  color: var(--text-muted);
+}
+.task-router-list {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.task-router-task {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}

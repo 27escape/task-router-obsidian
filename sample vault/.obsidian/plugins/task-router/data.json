@@ -1,0 +1,15 @@
+{
+  "rulesFrom": "own",
+  "taskTag": "#task",
+  "dateFormat": "emoji",
+  "heading": "Tasks",
+  "stubPrefix": "↪",
+  "linkBack": true,
+  "quiet": 15,
+  "openQuiet": 60,
+  "startupPause": 30,
+  "excluded": ["Templates"],
+  "primary": null,
+  "preview": false,
+  "firstRunDone": true
+}

@@ -1,0 +1,25 @@
+{
+  "header": "src/_header.js",
+  "manifest": "src/manifest.json",
+  "core": [
+    "src/core/lines.js",
+    "src/core/tags.js",
+    "src/core/task.js",
+    "src/core/plan.js",
+    "src/core/edit.js"
+  ],
+  "plugin": [
+    "src/plugin/write.js",
+    "src/plugin/rules.js",
+    "src/plugin/device.js",
+    "src/plugin/log.js",
+    "src/plugin/plugin.js",
+    "src/plugin/watch.js",
+    "src/plugin/move.js",
+    "src/plugin/problems.js",
+    "src/plugin/modals.js",
+    "src/plugin/settings.js"
+  ],
+  "main": "TaskRouterPlugin",
+  "css": ["src/styles.css"]
+}

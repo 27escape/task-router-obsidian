@@ -1,0 +1,16 @@
+# TaskRouter sample vault
+
+Fictional notes for trying TaskRouter. Build first (`node tools/build.mjs` copies the plugin here), then open this folder as a vault and switch the plugin on. Preview mode is **off** here, so tasks really move; `git restore -- "sample vault"` puts everything back.
+
+## Routes
+- [[Acme Widgets]] claims `acme` and `acme-infra`; its Tasks section has intro text and a query above its list.
+- [[Globex]] claims `globex` but so does [[Northwind Traders]]: a **clash** (Notice, problems panel). Northwind's own `northwind` still routes.
+- [[Contoso]] claims `contoso`; it has **no Tasks heading**, so one is added at the end.
+- [[Bad values]] has `taskrouter` values that can't be read.
+
+## Things to try
+1. Open [[2026-12-08]]. Its tasks were there before you opened it, so nothing moves on its own: run **Route tasks in this note now** (the task under the cursor stays). Check each case against the notes beside it.
+2. In the same note, type a new task such as `- [ ] Ring Sam Taylor #task #contoso` and wait: it moves after the open-note quiet time (60 s), or straight away when you close the note.
+3. Type `#acme` slowly and on to `#acme-infra`: nothing moves to Acme while you type.
+4. **Undo last move**, **Show move log**, **Show problems**.
+5. Create today's daily note from [[Templates/Daily]]: the template's own task never moves (Templates is excluded), but the copy in the daily note can.
