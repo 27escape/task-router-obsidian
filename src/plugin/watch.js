@@ -81,7 +81,7 @@ Object.assign(TaskRouterPlugin.prototype, {
       const prev = add ? this.baseline.get(file.path) : null;
       if (prev) for (const k of prev) keys.add(k);
       this.baseline.set(file.path, keys);
-    } catch (e) {
+    } catch {
       /* the note went away */
     }
   },

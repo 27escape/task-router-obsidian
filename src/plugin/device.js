@@ -24,7 +24,7 @@ function thisDevice(app) {
   let d = null;
   try {
     d = app.loadLocalStorage ? app.loadLocalStorage(TR_DEVICE_KEY) : null;
-  } catch (e) {
+  } catch {
     d = null;
   }
   if (!d || typeof d !== 'object' || typeof d.id !== 'string' || !d.id) {
@@ -38,7 +38,7 @@ function thisDevice(app) {
 function saveDevice(app, d) {
   try {
     if (app.saveLocalStorage) app.saveLocalStorage(TR_DEVICE_KEY, d);
-  } catch (e) {
+  } catch {
     /* not kept on this device: a new id next time, which only matters for the primary router */
   }
 }

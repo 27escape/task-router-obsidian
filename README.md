@@ -3,7 +3,9 @@
 An Obsidian plugin: jot a task wherever you are writing, tag it with where it belongs, and TaskRouter moves it into the note that collects tasks for that tag — newest first under a `## Tasks` heading — leaving a link behind where you wrote it.
 
 > [!NOTE]
+> **0.1.1:** passes Obsidian's automated code review, ready for the Community directory. See [the release notes](docs/release-notes/0.1.1.md).
 > **0.1.0:** first release. See [the release notes](docs/release-notes/0.1.0.md).
+> Earlier releases: see [all the releases on GitHub](https://github.com/27escape/task-router-obsidian/releases).
 
 ```markdown
 In 2026-W50, you type:

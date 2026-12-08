@@ -5,7 +5,7 @@
 
 const TR_PROPERTY = 'taskrouter';
 // Obsidian's tag characters: letters, numbers, _ - / (a tag can't be only numbers)
-const TR_TAG_RE = /(^|[\s(\[{,;])#([\p{L}\p{N}_\-/\p{Extended_Pictographic}]+)/gu;
+const TR_TAG_RE = /(^|[\s([{,;])#([\p{L}\p{N}_\-/\p{Extended_Pictographic}]+)/gu;
 
 /** A tag or property value as compared: no "#", trimmed, lower case. '' when there is nothing usable. */
 function normTag(v) {

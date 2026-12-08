@@ -43,14 +43,14 @@ class TaskRouterRules {
       else {
         try {
           this.tasks = await readTasksSettings(app);
-        } catch (e) {
+        } catch {
           this.problem = "The Tasks plugin's settings can't be read, so TaskRouter is using its own task rules.";
         }
       }
     } else if (tasksPluginOn(app)) {
       try {
         this.tasks = await readTasksSettings(app); // shown in the settings for comparison
-      } catch (e) {
+      } catch {
         /* only for display */
       }
     }

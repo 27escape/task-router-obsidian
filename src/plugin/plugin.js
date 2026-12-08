@@ -20,7 +20,7 @@ const TR_DEFAULTS = {
 const TR_TIMES = [15, 30, 45, 60];
 const TR_TICK_MS = 5000;
 
-class TaskRouterPlugin extends Plugin {
+class TaskRouterPlugin extends ObsidianPlugin {
   async onload() {
     await this.loadSettings();
     this.device = thisDevice(this.app);
@@ -178,14 +178,14 @@ function templateFolders(app) {
     const core = app.internalPlugins && app.internalPlugins.getPluginById && app.internalPlugins.getPluginById('templates');
     const f = core && core.enabled && core.instance && core.instance.options && core.instance.options.folder;
     if (f) out.push(String(f).replace(/^\/+|\/+$/g, ''));
-  } catch (e) {
+  } catch {
     /* not available */
   }
   try {
     const t = app.plugins && app.plugins.plugins && app.plugins.plugins['templater-obsidian'];
     const f = t && t.settings && t.settings.templates_folder;
     if (f) out.push(String(f).replace(/^\/+|\/+$/g, ''));
-  } catch (e) {
+  } catch {
     /* not available */
   }
   return [...new Set(out.filter(Boolean))];

@@ -10,7 +10,8 @@ const read = (f) => fs.readFileSync(f, 'utf8').replace(/\n$/, '');
 const part = (f) => `/* @src ${f} */\n${read(f)}`;
 const manifest = JSON.parse(fs.readFileSync(o.manifest, 'utf8'));
 
-const js = [read(o.header), ...o.core.map(part), ...o.plugin.map(part), `module.exports = ${o.main};`].join('\n') + '\n';
+// one function scope round it all, so none of its top-level names leak into the global scope
+const js = ['(() => {', read(o.header), ...o.core.map(part), ...o.plugin.map(part), `module.exports = ${o.main};`, '})();'].join('\n') + '\n';
 const css = o.css.map((f) => `/* @src ${f} */\n${read(f)}`).join('\n') + '\n';
 
 const dir = `dist/${manifest.id}`;

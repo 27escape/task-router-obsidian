@@ -7,4 +7,4 @@
  * Everything runs locally: no network requests, no telemetry, no eval, no shell access,
  * no system notifications. Notes are only changed to move a task, as described in docs/spec.md.
  */
-const { Plugin, Notice, ItemView, Modal, PluginSettingTab, Setting, Platform, TFile, moment } = require('obsidian');
+const { Plugin: ObsidianPlugin, Notice, ItemView, Modal, PluginSettingTab, Setting, Platform, TFile, moment } = require('obsidian');
