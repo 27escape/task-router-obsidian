@@ -196,7 +196,7 @@ Same approach as Neon Work: plain JavaScript, no runtime dependencies, no bundle
 - `tools/build.mjs` joins `src/` files in the order listed in `tools/files.json` → `dist/task-router/{main.js,styles.css,manifest.json}`.
 - `node --test test/*.test.mjs` with a small Obsidian stand-in (`test/load.mjs`). The parsing, matching, stub, ID and insertion logic are plain functions so they can be tested without Obsidian.
 - `tools/check.mjs dist`: local only (no network, no `child_process`, no `eval`, no `innerHTML` with data, no system notifications), timers and event handlers cleaned up on unload, writes only through the safe paths, file sizes (target under 400 lines, soft cap 500).
-- `tools/map.mjs` → `MAP.md`; `CLAUDE.md` / `AGENTS.md`; `docs/architecture.md`.
+- `tools/map.mjs` → `MAP.md`; `AGENTS.md` (the agent instructions; `CLAUDE.md` points to it); `docs/architecture.md`.
 - `tools/release.sh` copied from Neon Work (`patch | minor | major | X.Y.Z | current | retry`, `--dry-run`, `--yes`, `--no-push`), needing `docs/release-notes/X.Y.Z.md`; `.github/workflows/release.yml` builds, tests, attests and drafts the GitHub release; the script publishes it.
 - `tools/setup-repo.sh` adapted from the neon-work-theme one: checks git and `gh`, creates the public repo `27escape/task-router-obsidian` with description and topics (`obsidian, obsidian-plugin, obsidian-md, tasks, task-management`), sets `origin`, pushes `main`. Then `tools/release.sh 0.1.0` and submit to the community plugin list.
 - **Code to reuse from Neon Work** (check, then copy what fits): per-device storage (`src/deck/device.js`), reading the Tasks plugin (`src/shared/task-done.js`), safe writes to an open note (`writeNote` / `minimalEdit` in `src/shared/shared-notes.js`).

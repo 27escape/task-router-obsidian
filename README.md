@@ -62,7 +62,7 @@ Every device routes the tasks typed on it. Tasks that arrive by sync are left fo
 
 ## For developers
 
-Plain JavaScript, no dependencies, no bundler. See [CLAUDE.md](CLAUDE.md), [docs/spec.md](docs/spec.md) and [docs/architecture.md](docs/architecture.md).
+Plain JavaScript, no dependencies, no bundler. See [AGENTS.md](AGENTS.md), [docs/spec.md](docs/spec.md) and [docs/architecture.md](docs/architecture.md).
 
 ```bash
 node tools/build.mjs                 # dist/task-router/{main.js,styles.css,manifest.json}, also copied into the sample vault
