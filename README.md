@@ -5,8 +5,8 @@ I create a target note with a `taskrouter` property, whose value (or list of val
 Each task is then moved to the note that needs it. The meeting note keeps a link to where the task went, and the task gets a link back to where it was written, so nothing is lost.
 
 > [!NOTE]
+> **0.1.2:** a new introduction in this README. See [the release notes](docs/release-notes/0.1.2.md).
 > **0.1.1:** passes Obsidian's automated code review, ready for the Community directory. See [the release notes](docs/release-notes/0.1.1.md).
-> **0.1.0:** first release. See [the release notes](docs/release-notes/0.1.0.md).
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/task-router-obsidian/releases).
 
 ```markdown
