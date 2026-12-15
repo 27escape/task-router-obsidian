@@ -63,8 +63,12 @@ function excludedFoldersSetting(el, plugin, refresh) {
     const p = cleanFolder(path);
     if (!p) return;
     if (!isFolder(plugin.app, p)) return void new Notice(`TaskRouter: there is no folder called "${p}" in this vault.`);
-    if (!s.excluded.includes(p)) s.excluded.push(p);
+    // already excluded (itself, or a folder it is inside): say so, rather than redraw with nothing new
+    const covers = s.excluded.find((f) => p === f || p.startsWith(f + '/'));
+    if (covers) return void new Notice(covers === p ? `TaskRouter: ${p} is already excluded.` : `TaskRouter: ${p} is already excluded, as it is inside ${covers}.`);
+    s.excluded.push(p);
     await plugin.saveSettings();
+    new Notice(`TaskRouter: ${p} excluded.`);
     refresh();
   };
   let input = null;
@@ -80,9 +84,10 @@ function excludedFoldersSetting(el, plugin, refresh) {
       });
     })
     .addButton((b) => b.setButtonText('Add').onClick(() => add(input && input.getValue())));
-  if (!s.excluded.length) el.createEl('p', { cls: 'setting-item-description task-router-note', text: 'No folders excluded.' });
+  const list = el.createDiv('task-router-folders');
+  list.createEl('p', { cls: 'setting-item-description', text: s.excluded.length ? `Excluded now (${s.excluded.length}):` : 'No folders excluded.' });
   for (const f of s.excluded) {
-    const row = new Setting(el).setName(f).setClass('task-router-folder');
+    const row = new Setting(list).setName(f).setClass('task-router-folder');
     if (!isFolder(plugin.app, f)) row.setDesc('Not in this vault (renamed or deleted?).');
     row.addExtraButton((b) =>
       b

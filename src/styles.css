@@ -42,3 +42,13 @@
   max-height: 60vh;
   overflow-y: auto;
 }
+
+/* Excluded folders (folders.js): the list under the box, set in so it reads as the setting's list */
+.task-router-folders {
+  margin-inline-start: var(--size-4-6);
+  margin-bottom: var(--size-4-4);
+}
+.task-router-folders .setting-item {
+  padding: var(--size-4-1) 0;
+  border-top: none;
+}
