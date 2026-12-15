@@ -11,5 +11,6 @@
   "excluded": ["Templates"],
   "primary": null,
   "preview": false,
-  "firstRunDone": true
+  "firstRunDone": true,
+  "follow": true
 }

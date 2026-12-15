@@ -16,6 +16,9 @@ const TR_DEFAULTS = {
   primary: null, // { id, name } of the primary router
   preview: true,
   firstRunDone: false,
+  follow: false, // tasks with "-> [[note]]" follow that note's status (spec 16)
+  statusProperty: 'status',
+  statusMap: TR_STATUS_MAP_DEFAULT,
 };
 const TR_TIMES = [15, 30, 45, 60];
 const TR_TICK_MS = 5000;
@@ -32,6 +35,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.ambiguous = new Map(); // path → [{ i, line, tags }]
     this.failed = []; // { time, source, target, message }
     this.initWatch();
+    this.initFollow();
 
     this.registerView(TR_PROBLEMS_VIEW, (leaf) => new ProblemsView(leaf, this));
     this.addSettingTab(new TaskRouterSettingTab(this.app, this));
@@ -57,6 +61,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.settings = Object.assign({}, TR_DEFAULTS, saved);
     for (const k of ['quiet', 'openQuiet', 'startupPause']) if (!TR_TIMES.includes(Number(this.settings[k]))) this.settings[k] = TR_DEFAULTS[k];
     if (!Array.isArray(this.settings.excluded)) this.settings.excluded = [];
+    if (typeof this.settings.statusMap !== 'string') this.settings.statusMap = TR_STATUS_MAP_DEFAULT;
   }
 
   async saveSettings() {
@@ -100,6 +105,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.routes.clashes = new Map(); // so every clash gets its Notice, once the vault has settled
     this.rebuildRoutes(true);
     this.ready = true;
+    await this.startFollow();
     this.registerInterval(window.setInterval(() => this.tick(), TR_TICK_MS));
     this.registerInterval(window.setInterval(() => this.rules.refresh(), 2 * 60 * 1000));
   }
@@ -164,6 +170,12 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.addCommand({ id: 'show-problems', name: 'Show problems', callback: () => this.showProblems() });
     this.addCommand({ id: 'show-log', name: 'Show move log', callback: () => new MoveLogModal(this.app, this).open() });
     this.addCommand({ id: 'undo-last-move', name: 'Undo last move', callback: () => this.undoLast() });
+    this.addCommand({ id: 'follow-note-now', name: 'Bring tasks in this note up to date with their linked notes', checkCallback: (check) => {
+      const f = this.app.workspace.getActiveFile();
+      if (!f || f.extension !== 'md') return false;
+      if (!check) this.followNoteNow(f);
+      return true;
+    } });
     this.addCommand({ id: 'make-primary', name: 'Make this device the primary router', callback: () => this.makePrimary() });
   }
 }

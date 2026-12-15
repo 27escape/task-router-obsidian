@@ -63,6 +63,27 @@ class TaskRouterSettingTab extends PluginSettingTab {
       .setDesc('Add "(from [[note]])" to the moved task, before its dates.')
       .addToggle((t) => t.setValue(s.linkBack).onChange(async (v) => ((s.linkBack = v), save())));
 
+    new Setting(el).setName('Tasks that follow a note').setHeading();
+    new Setting(el)
+      .setName('Follow linked notes’ status')
+      .setDesc('A task with "-> [[note]]" takes its checkbox from that note’s status: when the status changes, and when you type the task. A task you tick by hand stays as you set it until the status next changes.')
+      .addToggle((t) => t.setValue(s.follow).onChange(async (v) => ((s.follow = v), save(), this.display())));
+    if (s.follow) {
+      new Setting(el)
+        .setName('Status property')
+        .setDesc('The property that holds a note’s status.')
+        .addText((t) => t.setPlaceholder('status').setValue(s.statusProperty).onChange(async (v) => ((s.statusProperty = v.trim() || 'status'), save())));
+      const bad = parseStatusMap(s.statusMap).bad;
+      new Setting(el)
+        .setName('Status to checkbox')
+        .setDesc('One rule per line: statuses, a colon, then the checkbox, e.g. "inprogress: [/]". A status not listed leaves the task alone.' + (bad.length ? ` Line ${bad.join(', ')} can’t be read.` : ''))
+        .addTextArea((t) => {
+          t.setValue(s.statusMap).onChange(async (v) => ((s.statusMap = v), save()));
+          t.inputEl.rows = 6;
+        })
+        .addExtraButton((b) => b.setIcon('reset').setTooltip('Back to the default').onClick(async () => ((s.statusMap = TR_STATUS_MAP_DEFAULT), await save(), this.display())));
+    }
+
     new Setting(el).setName('Timing').setHeading();
     const times = (name, desc, key) =>
       new Setting(el)

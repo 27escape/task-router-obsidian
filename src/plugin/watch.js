@@ -144,7 +144,10 @@ Object.assign(TaskRouterPlugin.prototype, {
     const busy = this.busyLines(file.path);
     const prev = this.lastSeen.get(file.path) || new Set();
     const seen = new Set();
-    let waiting = false;
+    // tasks just typed with a "->" link take their note's status first (spec 16); their lines change, so look again
+    const follow = await this.followTyped(file, text, base, busy);
+    if (follow.changed) return true;
+    let waiting = follow.waiting;
     for (const m of p.moves) {
       if (this.log.skipped(file.path, m.key)) continue;
       const typedHere = !base.has(m.key);

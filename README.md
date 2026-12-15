@@ -49,6 +49,20 @@ Works on desktop and mobile, and with the [Tasks](https://github.com/obsidian-ta
 - **Where it goes:** the first item of the list under `## Tasks` in the target note; the heading is added at the end of the note when missing. The heading text is a setting.
 - **Never lost:** the task gets its block id first, then goes into the target, and only then becomes a stub, so an interruption leaves at worst a brief duplicate. *Undo last move* puts it back if neither note has been edited since.
 
+## Tasks that follow a note
+
+Often a task's work lives in another note: a project or a research note. Put `->` before the link, and the task's checkbox follows that note's `status` property (switch it on in the settings: **Follow linked notes' status**).
+
+```markdown
+- [ ] Agree renewal terms #task -> [[Globex renewal]] see also [[Contoso pricing]]
+```
+
+- Only the first link after `->` counts; other links are ordinary.
+- When the note's status changes, every task following it changes too: `inprogress` → `[/]`, `paused` or `waiting` → `[~]`, `done` → `[x]`, `cancelled` → `[-]`, `init`, `created` or `draft` → `[ ]`. The map is a setting; a status not in it leaves the task alone.
+- A task you type with `[ ]` takes the note's current status. A task you tick by hand stays as you set it until the status next changes.
+- A note without a status (an ordinary note) never changes the task.
+- *Bring tasks in this note up to date with their linked notes* catches up a whole note.
+
 ## Devices
 
 Every device routes the tasks typed on it. Tasks that arrive by sync are left for the device they were typed on, so two devices never move the same task. One device can be the **primary router** (Settings → Devices): it also routes tasks that arrive from elsewhere — sync, templates, other plugins, scripts.
@@ -63,6 +77,7 @@ Every device routes the tasks typed on it. Tasks that arrive by sync are left fo
 | Show move log | The last 500 moves (and previews). |
 | Undo last move | Puts the last moved task back, if neither note has been edited since. |
 | Make this device the primary router | See *Devices*. |
+| Bring tasks in this note up to date with their linked notes | Sets each task with `->` from its linked note's status, hand-set ones too. |
 
 ## For developers
 

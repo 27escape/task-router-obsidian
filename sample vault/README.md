@@ -13,4 +13,5 @@ Fictional notes for trying TaskRouter. Build first (`node tools/build.mjs` copie
 2. In the same note, type a new task such as `- [ ] Ring Sam Taylor #task #contoso` and wait: it moves after the open-note quiet time (60 s), or straight away when you close the note.
 3. Type `#acme` slowly and on to `#acme-infra`: nothing moves to Acme while you type.
 4. **Undo last move**, **Show move log**, **Show problems**.
-5. Create today's daily note from [[Templates/Daily]]: the template's own task never moves (Templates is excluded), but the copy in the daily note can.
+5. **Tasks that follow a note:** in [[2026-12-08]], run **Bring tasks in this note up to date with their linked notes**: the task with `-> [[Globex renewal]]` becomes `[/]` (Globex renewal is `inprogress`); the one that only mentions it doesn't. Then change [[Globex renewal]]'s `status` to `done` and watch the task tick.
+6. Create today's daily note from [[Templates/Daily]]: the template's own task never moves (Templates is excluded), but the copy in the daily note can.

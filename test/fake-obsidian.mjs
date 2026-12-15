@@ -100,6 +100,28 @@ export function makeApp(notes = {}) {
 
   const mc = new Events();
   mc.getFileCache = (f) => ({ frontmatter: frontmatter(vault.files.get(f.path)) });
+  // links: [[Name]] or [[Name|alias]] resolves to the note whose path or base name is Name
+  mc.getFirstLinkpathDest = (lp) => {
+    const paths = [...vault.files.keys()];
+    const p = paths.find((x) => x === lp || x === `${lp}.md`) || paths.find((x) => x.split('/').pop() === `${lp.split('/').pop()}.md`);
+    return p ? tf(p) : null;
+  };
+  Object.defineProperty(mc, 'resolvedLinks', {
+    get: () => {
+      const out = {};
+      for (const [p, text] of vault.files) {
+        const to = {};
+        for (const m of String(text).matchAll(/\[\[([^\]|#^]+)[^\]]*\]\]/g)) {
+          const d = mc.getFirstLinkpathDest(m[1].trim(), p);
+          if (d) to[d.path] = (to[d.path] || 0) + 1;
+        }
+        out[p] = to;
+      }
+      return out;
+    },
+  });
+  /** A note's properties changed (Obsidian has re-read it). */
+  mc.changed = (p) => mc.trigger('changed', tf(p));
   app.metadataCache = mc;
 
   const ws = new Events();

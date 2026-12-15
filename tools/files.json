@@ -6,7 +6,8 @@
     "src/core/tags.js",
     "src/core/task.js",
     "src/core/plan.js",
-    "src/core/edit.js"
+    "src/core/edit.js",
+    "src/core/follow.js"
   ],
   "plugin": [
     "src/plugin/write.js",
@@ -16,6 +17,7 @@
     "src/plugin/plugin.js",
     "src/plugin/watch.js",
     "src/plugin/move.js",
+    "src/plugin/follow.js",
     "src/plugin/problems.js",
     "src/plugin/modals.js",
     "src/plugin/settings.js"

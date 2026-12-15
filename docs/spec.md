@@ -173,6 +173,9 @@ Once moved, the stub and the task belong to the user. TaskRouter never goes back
 | This device's name | e.g. the OS host name | Per device, not synced. |
 | Primary router | none | *Make this device primary* button. |
 | Preview mode | **on** at install | |
+| Follow linked notes' status | off | Section 16. |
+| Status property | `status` | Section 16. |
+| Status to checkbox | see 16.3 | Section 16. |
 
 **Reading the Tasks settings** goes through `app.plugins.plugins['obsidian-tasks-plugin']`, which is not an official interface. It is wrapped: if Tasks is switched off or uninstalled, or its settings can't be read, TaskRouter falls back to its own rules, shows a Notice and adds a problems-panel entry.
 
@@ -188,6 +191,7 @@ Saved settings are migrated on load when a default changes; settings keys and co
 | Show move log | Opens the log. |
 | Undo last move | As 8.4. |
 | Make this device the primary router | As section 7. |
+| Bring tasks in this note up to date with their linked notes | As 16.5. |
 
 ## 13. Repo and tooling
 
@@ -239,5 +243,63 @@ Each becomes a unit test or a sample-vault case.
 - Falling back from a nested tag to its parent route.
 - Moving a task with two route tags to the first one.
 - Flagging tags that no note claims (impossible to tell from ordinary tags).
-- Keeping a stub and its task in step after the move.
+- Keeping a stub and its task in step after the move. (A task following its linked note's status, section 16, is a different thing: it follows the note, not the stub.)
 - Sweeping the vault automatically.
+
+## 16. Tasks that follow a linked note
+
+Added 2026-12-15. A task often has a note where its work lives: a project or a research note. The task line says so with an arrow before the link, and its checkbox then follows that note's status, so the task in a daily or weekly note shows how the work is going without anyone ticking it twice.
+
+```markdown
+In 2026-W50.md:
+- [ ] Agree renewal terms #task -> [[Globex renewal]] see also [[Contoso pricing]]
+
+When Globex renewal's status becomes inprogress, the task becomes:
+- [/] Agree renewal terms #task -> [[Globex renewal]] see also [[Contoso pricing]]
+```
+
+### 16.1 The link
+- `->` (or `→`) followed straight away by a link, spaces allowed: a wikilink (`[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`) or a Markdown link (`[text](Note.md)`). Only the **first** link after the arrow counts; other links on the line are ordinary.
+- The line must be a task by the task rules (section 4.1 and 4.2): a checkbox line carrying the task tag. Any checkbox line counts, indented sub-tasks included, wherever it is (a task moved by TaskRouter keeps following from its new note).
+- Not read: the places in section 10 (code, comments, properties, excluded folders).
+- The link is resolved as Obsidian resolves it from that note. A link to a note with no status, or to no note, does nothing: the checkbox is yours.
+
+### 16.2 Status
+- The linked note's **status property** (setting, default `status`). A list gives its first value. Compared trimmed and ignoring case.
+
+### 16.3 Status to checkbox
+A setting, one rule per line, `statuses: [c]`. The default:
+
+```
+init, created, draft: [ ]
+inprogress: [/]
+paused, waiting: [~]
+done: [x]
+cancelled: [-]
+```
+
+A status not in the map (e.g. `blocked`) leaves the task alone. Lines that can't be read are named in the setting's description.
+
+### 16.4 When the checkbox changes
+- **The note's status changes** to a value in the map: every task following it, in every note, gets the matching checkbox. A note that is reopened (done → inprogress) unticks its tasks.
+- **Between changes, the task is yours.** A task ticked by hand stays as set until the note's status next changes. Nothing is flagged.
+- **A task just typed** (not in the note when it was opened here, as section 6) with an empty checkbox `[ ]` takes the linked note's current status when its note is next checked (section 6 timing). A task typed with another checkbox is left as typed. The cursor rule applies.
+- **Devices** (as section 7): a status changed on this device (typed in the note, or changed while the note is open here, e.g. in the Properties panel) is followed here. The primary device also follows status changes from elsewhere (sync, other plugins such as Neon Work, scripts), including those made while it wasn't running: each device keeps the statuses it last saw in its own storage (not synced) and compares at the end of the start-up pause. The first start-up on a device only remembers.
+- **Writes** go through `writeNote` (section 6), changing only the checkbox character.
+- **Off** by default (setting *Follow linked notes' status*). **Preview mode** writes nothing and the Notice says how many tasks would change.
+- A Notice says how many tasks changed: "3 tasks following Globex renewal set to [/] (inprogress)."
+
+### 16.5 Command
+*Bring tasks in this note up to date with their linked notes*: every task in the active note that follows a note gets the checkbox its status maps to, hand-set ones included. For catching up after switching the feature on, or after ticking by hand.
+
+### 16.6 Acceptance checks
+1. `-> [[A]] see [[B]]`: follows A only; a link not straight after the arrow, a link in inline code, or a line that isn't a task: follows nothing.
+2. A's status draft → inprogress: every task following A, in every note, becomes `[/]`; a task that only mentions `[[A]]` is unchanged.
+3. Done → `[x]`; reopened → `[/]` again; paused → `[~]`; an unmapped status changes nothing.
+4. A task ticked by hand stays as set when A is re-read with the same status.
+5. Off, or preview mode: no change (preview: a Notice).
+6. A status change arriving from elsewhere: not followed on an ordinary device, followed on the primary.
+7. Primary device, status changed while closed: followed after the start-up pause; first start-up only remembers.
+8. A task typed with `[ ]` and a link to an inprogress note becomes `[/]` once the cursor leaves it; one typed `[x]` stays `[x]`.
+9. The command sets hand-set tasks too.
+10. A routed task with a follow link moves as usual and keeps following from its target note.

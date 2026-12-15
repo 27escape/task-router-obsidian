@@ -5,6 +5,7 @@
  * Built from src/ by tools/build.mjs; each part starts with a "@src" line.
  *
  * Everything runs locally: no network requests, no telemetry, no eval, no shell access,
- * no system notifications. Notes are only changed to move a task, as described in docs/spec.md.
+ * no system notifications. Notes are only changed to move a task or, when switched on, to set a task's checkbox
+ * from its linked note's status, as described in docs/spec.md.
  */
 const { Plugin: ObsidianPlugin, Notice, ItemView, Modal, PluginSettingTab, Setting, Platform, TFile, moment } = require('obsidian');
