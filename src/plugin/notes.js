@@ -2,8 +2,10 @@
  * TR_VERSION and TR_NOTES ([{ version, md, url }], newest first) are written into main.js by tools/build.mjs from the
  * manifest and docs/release-notes/. Between releases the build is <next>-beta.<N> (tools/version.mjs), so each new
  * development build counts as an update too. After an update (the installed version is newer than the last notes
- * opened, kept in the synced setting notesSeen), What's new opens by itself once Obsidian has loaded; the command
- * Show release notes opens it at any time. A fresh install has nothing new to show. */
+ * announced, kept in the synced setting notesSeen), a Notice says so once Obsidian has loaded, and clicking it opens
+ * What's new. Not a window of its own: TaskRouter works in the background, and windows from several plugins at
+ * start-up stack up in front of you. The command Show release notes opens it at any time. A fresh install has
+ * nothing new to show. */
 
 /** The notes in this build ([] when there are none). */
 const notesList = () => (typeof TR_NOTES === 'object' && Array.isArray(TR_NOTES) ? TR_NOTES : []);
@@ -84,16 +86,21 @@ class WhatsNewModal extends Modal {
 }
 
 Object.assign(TaskRouterPlugin.prototype, {
-  /** After an update, open What's new once Obsidian has loaded. */
+  /** After an update, once Obsidian has loaded: a Notice that opens What's new when clicked. Shown once per update. */
   maybeShowNotes() {
-    if (notesList().length && notesNew(notesVersion(), this.settings.notesSeen)) this.openReleaseNotes();
+    const v = notesVersion();
+    if (!notesList().length || !notesNew(v, this.settings.notesSeen)) return;
+    const n = new Notice(`TaskRouter updated to ${v}. Click to see what’s new.`, 15000);
+    const el = n && (n.noticeEl || n.containerEl);
+    if (el && el.addEventListener) el.addEventListener('click', () => this.openReleaseNotes());
+    this.markNotesSeen();
   },
 
   openReleaseNotes() {
     new WhatsNewModal(this.app, this).open();
   },
 
-  /** The notes have been opened: remember the installed version (never going backwards). */
+  /** The notes have been announced or opened: remember the installed version (never going backwards). */
   async markNotesSeen() {
     const v = notesVersion();
     if (!notesNew(v, this.settings.notesSeen)) return;

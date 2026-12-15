@@ -77,7 +77,7 @@ Every device routes the tasks typed on it. Tasks that arrive by sync are left fo
 | Show move log | The last 500 moves (and previews). |
 | Undo last move | Puts the last moved task back, if neither note has been edited since. |
 | Make this device the primary router | See *Devices*. |
-| Show release notes | What's new: the notes of the last few releases. They also open by themselves after an update. |
+| Show release notes | What's new: the notes of the last few releases. After an update, a notice offers them (click it). |
 | Bring tasks in this note up to date with their linked notes | Sets each task with `->` from its linked note's status, hand-set ones too. |
 
 ## For developers

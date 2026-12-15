@@ -35,18 +35,25 @@ test('the repo has release notes for the manifest version', () => {
 
 const LIVE = { preview: false, firstRunDone: true, rulesFrom: 'own', taskTag: '#task' };
 
-test('What\'s new opens once after an update, and not again; a fresh install shows nothing', async () => {
+const updated = (app) => app.notices.filter((m) => /TaskRouter updated to .*what’s new/.test(m)).length;
+
+test('after an update: a Notice once (no window), and clicking it opens What\'s new; a fresh install shows nothing', async () => {
   const app = makeApp({});
   const p = await loadPlugin(app, { ...LIVE, notesSeen: '0.0.1' });
-  assert.equal((app.modals || []).length, 1, 'opened after the update');
+  assert.equal(updated(app), 1, 'announced after the update');
+  assert.equal((app.modals || []).length, 0, 'no window of its own');
   assert.ok(p.settings.notesSeen && p.settings.notesSeen !== '0.0.1', 'the installed version is remembered');
+  const notice = app.notices.length;
+  app.lastNotice.noticeEl.clicks.forEach((cb) => cb());
+  assert.equal(app.modals.length, 1, 'clicked: What\'s new opens');
   await loadPlugin(app, { ...p.data });
-  assert.equal(app.modals.length, 1, 'not again');
+  assert.equal(updated(app), 1, 'not again on the next start');
+  assert.ok(app.notices.length >= notice);
   const fresh = makeApp({});
   const f = await loadPlugin(fresh, {});
-  assert.equal((fresh.modals || []).length, 0, 'fresh install');
+  assert.equal(updated(fresh), 0, 'fresh install');
   assert.ok(f.settings.notesSeen);
   const old = makeApp({});
   await loadPlugin(old, { ...LIVE }); // installed before What's new existed: an update
-  assert.equal(old.modals.length, 1);
+  assert.equal(updated(old), 1);
 });

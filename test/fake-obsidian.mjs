@@ -180,6 +180,8 @@ export async function loadPlugin(app, data = {}) {
     Notice: class {
       constructor(m) {
         notices.push(m);
+        this.noticeEl = { clicks: [], addEventListener: (t, cb) => this.noticeEl.clicks.push(cb) };
+        app.lastNotice = this;
       }
     },
     ItemView: class {},
