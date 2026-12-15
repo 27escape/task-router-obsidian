@@ -20,6 +20,7 @@
     "src/plugin/follow.js",
     "src/plugin/problems.js",
     "src/plugin/modals.js",
+    "src/plugin/notes.js",
     "src/plugin/settings.js"
   ],
   "main": "TaskRouterPlugin",

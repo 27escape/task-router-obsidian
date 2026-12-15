@@ -151,7 +151,7 @@ export function makeApp(notes = {}) {
 /** Load the built plugin with this app: → the plugin (onload run, start-up pause skipped by the test). */
 export async function loadPlugin(app, data = {}) {
   const notices = app.notices;
-  const el = () => ({ setText() {}, addClass() {}, toggleClass() {}, empty() {}, createEl: el, createSpan: el });
+  const el = () => ({ text: '', setText(t) { this.text = t; }, addClass() {}, toggleClass() {}, empty() {}, addEventListener() {}, createEl: el, createSpan: el, createDiv: el });
   class Plugin {
     constructor(a, manifest) {
       this.app = a;
@@ -183,7 +183,19 @@ export async function loadPlugin(app, data = {}) {
       }
     },
     ItemView: class {},
-    Modal: class {},
+    Modal: class {
+      constructor(a) {
+        this.app = a;
+        this.titleEl = el();
+        this.contentEl = el();
+      }
+      open() {
+        (a => (a.modals = a.modals || []).push(this))(this.app);
+        if (this.onOpen) this.onOpen();
+      }
+      close() {}
+    },
+    MarkdownRenderer: { render: async (a, md, e) => e.setText(md) },
     PluginSettingTab: class {},
     Setting: class {},
     Platform: { isMobile: false, isLinux: true },

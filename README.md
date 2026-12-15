@@ -77,6 +77,7 @@ Every device routes the tasks typed on it. Tasks that arrive by sync are left fo
 | Show move log | The last 500 moves (and previews). |
 | Undo last move | Puts the last moved task back, if neither note has been edited since. |
 | Make this device the primary router | See *Devices*. |
+| Show release notes | What's new: the notes of the last few releases. They also open by themselves after an update. |
 | Bring tasks in this note up to date with their linked notes | Sets each task with `->` from its linked note's status, hand-set ones too. |
 
 ## For developers
@@ -84,7 +85,8 @@ Every device routes the tasks typed on it. Tasks that arrive by sync are left fo
 Plain JavaScript, no dependencies, no bundler. See [AGENTS.md](AGENTS.md), [docs/spec.md](docs/spec.md) and [docs/architecture.md](docs/architecture.md).
 
 ```bash
-node tools/build.mjs                 # dist/task-router/{main.js,styles.css,manifest.json}, also copied into the sample vault
+node tools/build.mjs                 # dist/task-router/{main.js,styles.css,manifest.json} as <next>-beta.<N>, also copied into the sample vault
+node tools/build.mjs --release       # the manifest's version (tools/release.sh does this)
 node --test test/*.test.mjs          # unit and end-to-end tests
 node tools/check.mjs dist            # local-only rules, timers, writes, file sizes, manifest
 tools/release.sh patch               # release (see tools/release.sh --help)

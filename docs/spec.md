@@ -192,6 +192,7 @@ Saved settings are migrated on load when a default changes; settings keys and co
 | Undo last move | As 8.4. |
 | Make this device the primary router | As section 7. |
 | Bring tasks in this note up to date with their linked notes | As 16.5. |
+| Show release notes | As section 17. |
 
 ## 13. Repo and tooling
 
@@ -303,3 +304,11 @@ A status not in the map (e.g. `blocked`) leaves the task alone. Lines that can't
 8. A task typed with `[ ]` and a link to an inprogress note becomes `[/]` once the cursor leaves it; one typed `[x]` stays `[x]`.
 9. The command sets hand-set tasks too.
 10. A routed task with a follow link moves as usual and keeps following from its target note.
+
+## 17. What's new and development builds
+
+Added 2026-12-15, as in Neon Work.
+
+- **What's new:** the last five release notes (`docs/release-notes/X.Y.Z.md`) are built into the plugin, so they work offline and match the installed version; links in them point at GitHub at that release's tag. A window shows one release at a time, with a button per release (the installed one marked "yours") and a link to all the releases on GitHub.
+- **After an update** — the installed version is newer than the last notes opened (setting `notesSeen`, synced) — the window opens by itself once Obsidian has loaded. Opening it remembers the installed version. A fresh install has nothing new to show. *Show release notes* opens it at any time.
+- **Development builds:** between releases the build is `<next>-beta.<N>`: `<next>` is the newest drafted release note past the last release tag (else that tag's next patch), N the commits since the tag. A beta is older than its release and newer than the previous one, so each new development build shows What's new. Releases build with `--release`, which keeps the manifest's `X.Y.Z`; the repository's manifest never carries a beta.

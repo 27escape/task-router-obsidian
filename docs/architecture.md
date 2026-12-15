@@ -45,5 +45,7 @@ flowchart LR
 - Settings (`data.json`, synced with the vault): see `TR_DEFAULTS` in `plugin.js`.
 - Per device (Obsidian's local storage, not synced): the device id and name.
 - Move log (`move-log.json` in the plugin folder): the last 500 moves and the tasks undo put back.
+- Built into `main.js`: `TR_VERSION` (the manifest's, or `<next>-beta.<N>` for a development build) and `TR_NOTES` (the last five release notes), by `tools/build.mjs`.
+- Settings also hold `notesSeen`, the last version whose notes were opened: What's new opens by itself while the installed version is newer.
 - Per device: the statuses it last saw (`task-router-statuses`), so the primary device can follow what changed while it wasn't running.
 - In memory only: routes, dirty notes, baselines, problems.

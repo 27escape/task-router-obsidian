@@ -19,6 +19,7 @@ const TR_DEFAULTS = {
   follow: false, // tasks with "-> [[note]]" follow that note's status (spec 16)
   statusProperty: 'status',
   statusMap: TR_STATUS_MAP_DEFAULT,
+  notesSeen: '', // the last version whose release notes were opened (What's new, notes.js)
 };
 const TR_TIMES = [15, 30, 45, 60];
 const TR_TICK_MS = 5000;
@@ -59,6 +60,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
   async loadSettings() {
     const saved = (await this.loadData()) || {};
     this.settings = Object.assign({}, TR_DEFAULTS, saved);
+    if (!Object.keys(saved).length) this.settings.notesSeen = notesVersion(); // a fresh install: nothing new to show
     for (const k of ['quiet', 'openQuiet', 'startupPause']) if (!TR_TIMES.includes(Number(this.settings[k]))) this.settings[k] = TR_DEFAULTS[k];
     if (!Array.isArray(this.settings.excluded)) this.settings.excluded = [];
     if (typeof this.settings.statusMap !== 'string') this.settings.statusMap = TR_STATUS_MAP_DEFAULT;
@@ -89,6 +91,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
   async afterLayout() {
     this.laidOut = true;
     await this.firstRun();
+    this.maybeShowNotes();
     this.baselineOpenNotes(); // typing during the start-up pause still counts as typed here
     // routes straight away (the commands work from now on); rebuilt whenever Obsidian finishes indexing changes.
     // Obsidian's first "resolved" can come before this point, so the start-up pause doesn't wait for it (spec 6).
@@ -176,6 +179,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
       if (!check) this.followNoteNow(f);
       return true;
     } });
+    this.addCommand({ id: 'show-release-notes', name: 'Show release notes', callback: () => this.openReleaseNotes() });
     this.addCommand({ id: 'make-primary', name: 'Make this device the primary router', callback: () => this.makePrimary() });
   }
 }
