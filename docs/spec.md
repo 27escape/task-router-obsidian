@@ -153,7 +153,7 @@ Once moved, the stub and the task belong to the user. TaskRouter never goes back
 ## 10. What TaskRouter reads
 
 - **Markdown notes only** (no canvas or other files).
-- **Excluded folders** (setting). On first run the templates folder is added automatically: Obsidian's core Templates folder and/or Templater's folder.
+- **Excluded folders** (setting). On first run the templates folder is added automatically: Obsidian's core Templates folder and/or Templater's folder. Folders are added one at a time from a box that suggests the vault's folders as you type (or type one and press Add or Enter: it must exist); each is listed with a remove button, and one no longer in the vault is marked so. No separators: settings saved before 0.2.1 that hold several folders in one entry ("a, b", or several lines) are split when loaded, unless the entry is itself a folder.
 - **Never read:** fenced code blocks (including ` ```tasks ` queries), inline code, the properties block, and comments (`%% … %%`, HTML comments).
 
 ## 11. Settings
@@ -169,7 +169,7 @@ Once moved, the stub and the task belong to the user. TaskRouter never goes back
 | Quiet time | 15 s | 15 / 30 / 45 / 60 |
 | Open-note quiet time | 60 s | 15 / 30 / 45 / 60 |
 | Start-up pause | 30 s | 15 / 30 / 45 / 60 |
-| Excluded folders | templates folder | |
+| Excluded folders | templates folder | Added one at a time, with folder suggestions. |
 | This device's name | e.g. the OS host name | Per device, not synced. |
 | Primary router | none | *Make this device primary* button. |
 | Preview mode | **on** at install | |

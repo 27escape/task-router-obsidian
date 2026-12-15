@@ -62,8 +62,12 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.settings = Object.assign({}, TR_DEFAULTS, saved);
     if (!Object.keys(saved).length) this.settings.notesSeen = notesVersion(); // a fresh install: nothing new to show
     for (const k of ['quiet', 'openQuiet', 'startupPause']) if (!TR_TIMES.includes(Number(this.settings[k]))) this.settings[k] = TR_DEFAULTS[k];
-    if (!Array.isArray(this.settings.excluded)) this.settings.excluded = [];
+    // one folder per entry (0.2.1): older settings could hold "a, b" or several lines in one entry (folders.js)
+    const excluded = migrateFolders(this.settings.excluded, (p) => isFolder(this.app, p));
+    const migrated = JSON.stringify(excluded) !== JSON.stringify(this.settings.excluded);
+    this.settings.excluded = excluded;
     if (typeof this.settings.statusMap !== 'string') this.settings.statusMap = TR_STATUS_MAP_DEFAULT;
+    if (migrated && Object.keys(saved).length) await this.saveSettings();
   }
 
   async saveSettings() {

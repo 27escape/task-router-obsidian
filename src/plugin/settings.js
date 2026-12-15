@@ -98,13 +98,7 @@ class TaskRouterSettingTab extends PluginSettingTab {
     times('Start-up pause', 'Nothing moves until Obsidian has loaded and this long has passed, so sync can settle.', 'startupPause');
 
     new Setting(el).setName('Notes').setHeading();
-    new Setting(el)
-      .setName('Excluded folders')
-      .setDesc('One folder per line. Tasks in these folders never move. Your templates folder was added when TaskRouter was installed.')
-      .addTextArea((t) => {
-        t.setValue(s.excluded.join('\n')).onChange(async (v) => ((s.excluded = v.split('\n').map((x) => x.trim()).filter(Boolean)), save()));
-        t.inputEl.rows = 4;
-      });
+    excludedFoldersSetting(el, plugin, () => this.display()); // folders.js
 
     new Setting(el).setName('Devices').setHeading();
     new Setting(el)

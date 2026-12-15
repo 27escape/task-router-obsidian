@@ -177,3 +177,13 @@ test('the commands work straight after start-up, before the start-up pause and w
   assert.match(app.vault.files.get('Daily.md'), /^- ↪ \[\[Acme Widgets#\^tr-/);
   assert.match(app.notices.at(-1), /1 task moved/, app.notices.join(' / '));
 });
+
+test('excluded folders saved as "a, b" in one entry (the old text box) are split when loaded; a real folder with a comma is kept', async () => {
+  const app = makeApp({ 'Acme Widgets.md': ACME, '4.Archive/Old.md': '' });
+  app.vault.folders.add('Notes, old');
+  const plugin = await loadPlugin(app, { ...LIVE, excluded: ['2.Resources/templates, 4.Archive', '/Notes, old/', 'Extra\nMore/'] });
+  assert.deepEqual([...plugin.settings.excluded], ['2.Resources/templates', '4.Archive', 'Notes, old', 'Extra', 'More']);
+  assert.deepEqual([...plugin.data.excluded], [...plugin.settings.excluded], 'saved');
+  assert.ok(plugin.isExcluded('4.Archive/Old.md'));
+  assert.ok(!plugin.isExcluded('4.Archived/Old.md'));
+});

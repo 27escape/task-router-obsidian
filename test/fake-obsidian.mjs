@@ -11,6 +11,12 @@ export class TFile {
   }
 }
 
+export class TFolder {
+  constructor(path) {
+    this.path = path;
+  }
+}
+
 class Events {
   constructor() {
     this.h = {};
@@ -78,7 +84,8 @@ export function makeApp(notes = {}) {
   vault.tfiles = new Map();
   vault.configDir = '.obsidian';
   const tf = (p) => vault.tfiles.get(p) || (vault.tfiles.set(p, new TFile(p)), vault.tfiles.get(p));
-  vault.getAbstractFileByPath = (p) => (vault.files.has(p) ? tf(p) : null);
+  vault.folders = new Set(); // folder paths, for tests that need them
+  vault.getAbstractFileByPath = (p) => (vault.files.has(p) ? tf(p) : vault.folders.has(p) ? new TFolder(p) : null);
   vault.getMarkdownFiles = () => [...vault.files.keys()].filter((p) => p.endsWith('.md')).map(tf);
   vault.read = async (f) => vault.files.get(f.path);
   vault.cachedRead = vault.read;
@@ -202,6 +209,8 @@ export async function loadPlugin(app, data = {}) {
     Setting: class {},
     Platform: { isMobile: false, isLinux: true },
     TFile,
+    TFolder,
+    AbstractInputSuggest: class {},
     moment: () => ({ format: () => '2026-12-08' }),
   };
   const src = fs.readFileSync(new URL('../dist/task-router/main.js', import.meta.url), 'utf8');
