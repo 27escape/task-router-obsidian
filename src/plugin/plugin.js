@@ -130,10 +130,12 @@ class TaskRouterPlugin extends ObsidianPlugin {
   /** Is this note in an excluded folder (or not a Markdown note)? */
   isExcluded(path) {
     if (!/\.md$/i.test(path)) return true;
-    return this.settings.excluded.some((f) => {
-      const d = String(f || '').replace(/^\/+|\/+$/g, '');
-      return d && (path === d || path.startsWith(d + '/'));
-    });
+    return !!coveringFolder(this.settings.excluded.map(cleanFolder).filter(Boolean), path);
+  }
+
+  /** For tests: the folder that already excludes this one (folders.js). */
+  coveringFolder(path) {
+    return coveringFolder(this.settings.excluded, cleanFolder(path));
   }
 
   /** Rebuild the routes from every note's taskrouter property; notify about clashes that appeared or cleared. */

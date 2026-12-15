@@ -187,3 +187,11 @@ test('excluded folders saved as "a, b" in one entry (the old text box) are split
   assert.ok(plugin.isExcluded('4.Archive/Old.md'));
   assert.ok(!plugin.isExcluded('4.Archived/Old.md'));
 });
+
+test('a folder already excluded, or inside one, is recognised (the settings page says so instead of redrawing)', async () => {
+  const plugin = await loadPlugin(makeApp({}), { ...LIVE, excluded: ['2.Resources/templates', '4.Archive'] });
+  assert.equal(plugin.coveringFolder('2.Resources/templates'), '2.Resources/templates');
+  assert.equal(plugin.coveringFolder('4.Archive/2025'), '4.Archive');
+  assert.equal(plugin.coveringFolder('/4.Archived/'), '');
+  assert.equal(plugin.coveringFolder('2.Resources'), '');
+});

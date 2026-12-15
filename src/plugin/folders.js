@@ -26,6 +26,9 @@ function migrateFolders(list, exists) {
   return out;
 }
 
+/** The excluded folder that already covers this one (itself, or one it is inside), or ''. */
+const coveringFolder = (list, p) => list.find((f) => p === f || p.startsWith(f + '/')) || '';
+
 const TrSuggestBase = typeof AbstractInputSuggest === 'function' ? AbstractInputSuggest : null;
 
 /** Folder suggestions for a text box: onPick(path) when one is chosen. */
@@ -64,7 +67,7 @@ function excludedFoldersSetting(el, plugin, refresh) {
     if (!p) return;
     if (!isFolder(plugin.app, p)) return void new Notice(`TaskRouter: there is no folder called "${p}" in this vault.`);
     // already excluded (itself, or a folder it is inside): say so, rather than redraw with nothing new
-    const covers = s.excluded.find((f) => p === f || p.startsWith(f + '/'));
+    const covers = coveringFolder(s.excluded, p);
     if (covers) return void new Notice(covers === p ? `TaskRouter: ${p} is already excluded.` : `TaskRouter: ${p} is already excluded, as it is inside ${covers}.`);
     s.excluded.push(p);
     await plugin.saveSettings();
