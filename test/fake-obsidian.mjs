@@ -156,7 +156,7 @@ export function makeApp(notes = {}) {
 }
 
 /** Load the built plugin with this app: → the plugin (onload run, start-up pause skipped by the test). */
-export async function loadPlugin(app, data = {}) {
+export async function loadPlugin(app, data = {}, extra = {}) {
   const notices = app.notices;
   const el = () => ({ text: '', setText(t) { this.text = t; }, addClass() {}, toggleClass() {}, empty() {}, addEventListener() {}, createEl: el, createSpan: el, createDiv: el });
   class Plugin {
@@ -176,7 +176,9 @@ export async function loadPlugin(app, data = {}) {
     registerDomEvent() {}
     registerView() {}
     addCommand() {}
-    addSettingTab() {}
+    addSettingTab(t) {
+      this.settingTab = t;
+    }
     addRibbonIcon() {}
     addStatusBarItem() {
       return el();
@@ -213,6 +215,7 @@ export async function loadPlugin(app, data = {}) {
     AbstractInputSuggest: class {},
     moment: () => ({ format: () => '2026-12-08' }),
   };
+  Object.assign(obsidian, extra); // e.g. a working Setting for the settings-page tests (test/settings.test.mjs)
   const src = fs.readFileSync(new URL('../dist/task-router/main.js', import.meta.url), 'utf8');
   const module = { exports: null };
   const ctx = vm.createContext({ require: () => obsidian, module, window: { setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, crypto: globalThis.crypto }, crypto: globalThis.crypto, console, Date, Promise });

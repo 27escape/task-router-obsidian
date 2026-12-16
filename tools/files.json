@@ -22,6 +22,7 @@
     "src/plugin/modals.js",
     "src/plugin/notes.js",
     "src/plugin/folders.js",
+    "src/plugin/status-map.js",
     "src/plugin/settings.js"
   ],
   "main": "TaskRouterPlugin",

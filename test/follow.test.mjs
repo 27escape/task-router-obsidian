@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from './load.mjs';
 import { makeApp, loadPlugin } from './fake-obsidian.mjs';
 
-const C = loadCore(['followLink', 'parseStatusMap', 'setCheckbox', 'followTasks', 'followUpdate', 'statusChanges', 'normStatus', 'TR_STATUS_MAP_DEFAULT']);
+const C = loadCore(['followLink', 'parseStatusMap', 'setCheckbox', 'followTasks', 'followUpdate', 'statusChanges', 'normStatus', 'TR_STATUS_MAP_DEFAULT', 'statusMapRows', 'formatStatusMap']);
 const plain = (x) => JSON.parse(JSON.stringify(x)); // objects made in the sandbox, compared here
 const TASK = { taskTag: '#task', fromTasks: false };
 const NOTES = { 'Globex renewal': 'Projects/Globex renewal.md', 'Contoso pricing': 'Research/Contoso pricing.md' };
@@ -183,4 +183,11 @@ test('a routed task with a follow link still moves, and keeps following from its
   assert.match(text('Acme Widgets.md'), /- \[ \] Agree terms #task #acme -> \[\[Globex renewal\]\]/);
   await setStatus(app, plugin, 'Globex renewal.md', 'inprogress');
   assert.match(text('Acme Widgets.md'), /- \[\/\] Agree terms/);
+});
+
+test('the status map as rows and back: one row per status, statuses with the same checkbox share a line', () => {
+  const rows = C.statusMapRows(C.TR_STATUS_MAP_DEFAULT);
+  assert.deepEqual(plain(rows.map((r) => `${r.status} ${r.c}`)), ['init  ', 'created  ', 'draft  ', 'inprogress /', 'paused ~', 'waiting ~', 'done x', 'cancelled -']);
+  assert.equal(C.formatStatusMap(rows), C.TR_STATUS_MAP_DEFAULT);
+  assert.equal(C.formatStatusMap([{ status: ' Review ', c: '?' }, { status: 'done', c: 'x' }, { status: 'review', c: '!' }, { status: '', c: 'x' }]), 'review: [?]\ndone: [x]');
 });

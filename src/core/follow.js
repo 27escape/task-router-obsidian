@@ -106,3 +106,22 @@ function statusChanges(before, after) {
   }
   return out;
 }
+
+/** The status map as rows, in order, one per status: [{ status, c }]. */
+function statusMapRows(text) {
+  return [...parseStatusMap(text).map].map(([status, c]) => ({ status, c }));
+}
+
+/** Rows back to the setting's text: statuses with the same checkbox share a line, in the order they first come. */
+function formatStatusMap(rows) {
+  const groups = new Map(); // checkbox → statuses
+  const seen = new Set(); // a status listed twice: the first counts
+  for (const r of rows) {
+    const st = normStatus(r.status);
+    if (!st || seen.has(st) || typeof r.c !== 'string' || r.c.length !== 1) continue;
+    seen.add(st);
+    if (!groups.has(r.c)) groups.set(r.c, []);
+    groups.get(r.c).push(st);
+  }
+  return [...groups].map(([c, st]) => `${st.join(', ')}: [${c}]`).join('\n');
+}

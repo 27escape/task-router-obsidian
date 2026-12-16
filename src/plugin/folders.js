@@ -1,7 +1,8 @@
 /* ---- Excluded folders: added one at a time, with folder suggestions (spec 10) -----------------------------------
- * The settings page has a box that suggests the vault's folders as you type (Obsidian's AbstractInputSuggest, as in
- * Neon Work's path suggestions); picking one, or typing a folder and pressing Add or Enter, adds it to the list, and
- * each folder in the list has a remove button. No separators to get wrong.
+ * The settings page shows a summary and a Manage button (as Obsidian's own Files and links → Excluded files). The
+ * window it opens has a box that suggests the vault's folders as you type (Obsidian's AbstractInputSuggest, as in
+ * Neon Work's path suggestions); picking one, or typing a folder and pressing Add or Enter, adds it, and each folder
+ * in the list has a remove button. No separators to get wrong, and the settings page never redraws.
  * Settings saved before 0.2.1 could hold several folders in one entry ("2.Resources/templates, 4.Archive", typed
  * into the old text box): they are split on commas and new lines when the settings are loaded, unless the entry is
  * itself a folder in the vault. */
@@ -59,48 +60,106 @@ class FolderSuggest extends (TrSuggestBase || class {}) {
   }
 }
 
-/** The Excluded folders part of the settings page. refresh(): draw the page again. */
-function excludedFoldersSetting(el, plugin, refresh) {
-  const s = plugin.settings;
-  const add = async (path) => {
+/** The excluded folders in a few words: "2 folders: Templates, 4.Archive". */
+function foldersSummary(list) {
+  if (!list.length) return 'None.';
+  const names = list.length <= 3 ? list.join(', ') : `${list.slice(0, 3).join(', ')} and ${list.length - 3} more`;
+  return `${list.length} folder${list.length === 1 ? '' : 's'}: ${names}.`;
+}
+
+/** The Excluded folders row of the settings page: a summary and a Manage button that opens FolderModal. */
+function excludedFoldersSetting(el, plugin) {
+  const row = new Setting(el).setName('Excluded folders');
+  const show = () => row.setDesc(`Tasks in these folders are never moved or changed. ${foldersSummary(plugin.settings.excluded)}`);
+  row.addButton((b) => b.setButtonText('Manage').onClick(() => new FolderModal(plugin.app, plugin, show).open()));
+  show();
+  return row;
+}
+
+/**
+ * The excluded folders, in a window of their own (as Obsidian's Files and links → Excluded files): a box with folder
+ * suggestions and Add at the top, the list below with a remove button on each. Only the list is redrawn.
+ */
+class FolderModal extends Modal {
+  constructor(app, plugin, onChange) {
+    super(app);
+    this.plugin = plugin;
+    this.onChange = onChange;
+  }
+
+  onOpen() {
+    const { contentEl: el } = this;
+    this.titleEl.setText('Excluded folders');
+    el.addClass('task-router-modal', 'task-router-folders-modal');
+    el.createEl('p', { cls: 'setting-item-description', text: 'Tasks in these folders are never moved or changed. Your templates folder was added when TaskRouter was installed.' });
+    const addRow = new Setting(el).setClass('task-router-folder-add');
+    addRow.addText((t) => {
+      this.input = t;
+      t.setPlaceholder('Start typing a folder…');
+      if (TrSuggestBase) new FolderSuggest(this.app, t.inputEl, (p) => this.add(p));
+      t.inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.add(t.getValue());
+        }
+      });
+    });
+    addRow.addButton((b) => b.setButtonText('Add').setCta().onClick(() => this.add(this.input.getValue())));
+    this.msgEl = el.createEl('p', { cls: 'setting-item-description task-router-folder-msg' });
+    this.listEl = el.createDiv('task-router-folder-list');
+    this.drawList();
+    window.setTimeout(() => this.input && this.input.inputEl.focus(), 0);
+  }
+
+  /** A line under the box: what just happened, or why nothing did. */
+  say(text, warn = false) {
+    this.msgEl.setText(text);
+    this.msgEl.toggleClass('mod-warning', warn);
+  }
+
+  async add(path) {
+    const s = this.plugin.settings;
     const p = cleanFolder(path);
     if (!p) return;
-    if (!isFolder(plugin.app, p)) return void new Notice(`TaskRouter: there is no folder called "${p}" in this vault.`);
-    // already excluded (itself, or a folder it is inside): say so, rather than redraw with nothing new
+    if (!isFolder(this.app, p)) return this.say(`There is no folder called "${p}" in this vault.`, true);
     const covers = coveringFolder(s.excluded, p);
-    if (covers) return void new Notice(covers === p ? `TaskRouter: ${p} is already excluded.` : `TaskRouter: ${p} is already excluded, as it is inside ${covers}.`);
+    if (covers) return this.say(covers === p ? `${p} is already excluded.` : `${p} is already excluded: it is inside ${covers}.`);
     s.excluded.push(p);
-    await plugin.saveSettings();
-    new Notice(`TaskRouter: ${p} excluded.`);
-    refresh();
-  };
-  let input = null;
-  new Setting(el)
-    .setName('Excluded folders')
-    .setDesc('Tasks in these folders never move or follow a note, and nothing in them is changed. Add folders one at a time: start typing and pick from the list. Your templates folder was added when TaskRouter was installed.')
-    .addText((t) => {
-      input = t;
-      t.setPlaceholder('Folder…');
-      if (TrSuggestBase) new FolderSuggest(plugin.app, t.inputEl, add);
-      t.inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') add(t.getValue());
-      });
-    })
-    .addButton((b) => b.setButtonText('Add').onClick(() => add(input && input.getValue())));
-  const list = el.createDiv('task-router-folders');
-  list.createEl('p', { cls: 'setting-item-description', text: s.excluded.length ? `Excluded now (${s.excluded.length}):` : 'No folders excluded.' });
-  for (const f of s.excluded) {
-    const row = new Setting(list).setName(f).setClass('task-router-folder');
-    if (!isFolder(plugin.app, f)) row.setDesc('Not in this vault (renamed or deleted?).');
-    row.addExtraButton((b) =>
-      b
-        .setIcon('x')
-        .setTooltip('Remove')
-        .onClick(async () => {
-          s.excluded = s.excluded.filter((x) => x !== f);
-          await plugin.saveSettings();
-          refresh();
-        }),
-    );
+    await this.plugin.saveSettings();
+    this.input.setValue('');
+    this.say(`${p} added.`);
+    this.changed();
+  }
+
+  async remove(f) {
+    const s = this.plugin.settings;
+    s.excluded = s.excluded.filter((x) => x !== f);
+    await this.plugin.saveSettings();
+    this.say(`${f} removed.`);
+    this.changed();
+  }
+
+  changed() {
+    this.drawList();
+    if (this.onChange) this.onChange();
+  }
+
+  drawList() {
+    const list = this.listEl;
+    list.empty();
+    const s = this.plugin.settings;
+    if (!s.excluded.length) {
+      list.createEl('p', { cls: 'setting-item-description', text: 'No folders excluded.' });
+      return;
+    }
+    for (const f of s.excluded) {
+      const row = new Setting(list).setName(f).setClass('task-router-folder');
+      if (!isFolder(this.app, f)) row.setDesc('Not in this vault (renamed or deleted?).');
+      row.addExtraButton((b) => b.setIcon('x').setTooltip(`Remove ${f}`).onClick(() => this.remove(f)));
+    }
+  }
+
+  onClose() {
+    this.contentEl.empty();
   }
 }

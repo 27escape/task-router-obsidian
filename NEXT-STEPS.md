@@ -5,6 +5,12 @@ fictional names only.
 
 ## Now
 
+- **Settings page reworked** (16 Dec, not released, in 0.2.1): Kevin found adding a folder redrew the whole page and
+  jumped to the top. Reviewed against Obsidian's guidelines and its own Excluded files setting; now built once and
+  changed in place, lists in windows (Excluded folders → Manage, `folders.js`; Status to checkbox → Edit,
+  `status-map.js`), new order, one-line descriptions. `test/settings.test.mjs` builds the page and windows against a
+  pretend UI. Later: Obsidian 1.13's declarative settings (searchable, built-in lists) once every device is on 1.13.
+
 - **Excluded folders one at a time** (15 Dec, not released, draft notes 0.2.1): `src/plugin/folders.js`. A box with
   folder suggestions (AbstractInputSuggest), Add / Enter for a typed folder (must exist), each folder listed with a
   remove button, "Not in this vault" on one that has gone. Kevin chose this over commas-or-new-lines. Saved entries

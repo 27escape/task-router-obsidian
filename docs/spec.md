@@ -153,7 +153,7 @@ Once moved, the stub and the task belong to the user. TaskRouter never goes back
 ## 10. What TaskRouter reads
 
 - **Markdown notes only** (no canvas or other files).
-- **Excluded folders** (setting). On first run the templates folder is added automatically: Obsidian's core Templates folder and/or Templater's folder. Folders are added one at a time from a box that suggests the vault's folders as you type (or type one and press Add or Enter: it must exist); each is listed with a remove button, and one no longer in the vault is marked so. No separators: settings saved before 0.2.1 that hold several folders in one entry ("a, b", or several lines) are split when loaded, unless the entry is itself a folder.
+- **Excluded folders** (setting). On first run the templates folder is added automatically: Obsidian's core Templates folder and/or Templater's folder. The settings page shows a summary and a **Manage** button (as Obsidian's own Files and links → Excluded files); the window it opens adds folders one at a time from a box that suggests the vault's folders as you type (or type one and press Add or Enter: it must exist), lists each with a remove button, marks one no longer in the vault, and says on a line under the box what happened (added, already excluded, no such folder). No separators: settings saved before 0.2.1 that hold several folders in one entry ("a, b", or several lines) are split when loaded, unless the entry is itself a folder.
 - **Never read:** fenced code blocks (including ` ```tasks ` queries), inline code, the properties block, and comments (`%% … %%`, HTML comments).
 
 ## 11. Settings
@@ -180,6 +180,8 @@ Once moved, the stub and the task belong to the user. TaskRouter never goes back
 **Reading the Tasks settings** goes through `app.plugins.plugins['obsidian-tasks-plugin']`, which is not an official interface. It is wrapped: if Tasks is switched off or uninstalled, or its settings can't be read, TaskRouter falls back to its own rules, shows a Notice and adds a problems-panel entry.
 
 Saved settings are migrated on load when a default changes; settings keys and command ids, once released, are kept.
+
+**The settings page** (0.2.1) follows Obsidian's plugin guidelines: general settings (Preview mode) first with no heading, then Task rules, Moved tasks, Where TaskRouter looks, Tasks that follow a note, Devices and Timing (rarely changed, last); sentence case; one short line of description each, the detail in the README. It is built once when opened and never redrawn: settings that depend on another (TaskRouter's own task rules, the follow-a-note settings) are shown and hidden in place, and lists are edited in windows opened from a summary row (Excluded folders → Manage; Status to checkbox → Edit, a row per status with a checkbox drop-down).
 
 ## 12. Commands
 
@@ -269,7 +271,7 @@ When Globex renewal's status becomes inprogress, the task becomes:
 - The linked note's **status property** (setting, default `status`). A list gives its first value. Compared trimmed and ignoring case.
 
 ### 16.3 Status to checkbox
-A setting, one rule per line, `statuses: [c]`. The default:
+A setting, kept as text, one line per checkbox, `statuses: [c]`; edited in a window with a row per status and a checkbox drop-down (section 11). The default:
 
 ```
 init, created, draft: [ ]
@@ -279,7 +281,7 @@ done: [x]
 cancelled: [-]
 ```
 
-A status not in the map (e.g. `blocked`) leaves the task alone. Lines that can't be read are named in the setting's description.
+A status not in the map (e.g. `blocked`) leaves the task alone. Lines that can't be read (text edited by hand) are skipped.
 
 ### 16.4 When the checkbox changes
 - **The note's status changes** to a value in the map: every task following it, in every note, gets the matching checkbox. A note that is reopened (done → inprogress) unticks its tasks.

@@ -43,12 +43,33 @@
   overflow-y: auto;
 }
 
-/* Excluded folders (folders.js): the list under the box, set in so it reads as the setting's list */
-.task-router-folders {
-  margin-inline-start: var(--size-4-6);
-  margin-bottom: var(--size-4-4);
-}
-.task-router-folders .setting-item {
-  padding: var(--size-4-1) 0;
+/* The folder and status windows (folders.js, status-map.js): the add row on top, the list below */
+.task-router-folder-add,
+.task-router-status-add {
   border-top: none;
+}
+.task-router-folder-add .setting-item-info,
+.task-router-status-add .setting-item-info {
+  display: none;
+}
+.task-router-folder-add .setting-item-control,
+.task-router-status-add .setting-item-control {
+  flex: 1;
+  justify-content: flex-start;
+}
+.task-router-folder-add input[type='text'],
+.task-router-status-add input[type='text'] {
+  flex: 1;
+}
+.task-router-folder-msg {
+  min-height: 1.5em;
+  margin: 0 0 var(--size-4-2);
+}
+.task-router-folder-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.task-router-folder-list .setting-item {
+  padding: var(--size-4-2) 0;
 }
