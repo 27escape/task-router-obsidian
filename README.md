@@ -5,8 +5,8 @@ I create a target note with a `taskrouter` property, whose value (or list of val
 Each task is then moved to the note that needs it. The meeting note keeps a link to where the task went, and the task gets a link back to where it was written, so nothing is lost.
 
 > [!NOTE]
+> **0.2.2:** the task tag (`#task`) never routes, whichever task rules are used. See [the release notes](docs/release-notes/0.2.2.md).
 > **0.2.1:** a tidier settings page; excluded folders added one at a time from a list of your folders. See [the release notes](docs/release-notes/0.2.1.md).
-> **0.2.0:** tasks that follow their linked note's status (`-> [[note]]`), and What's new after an update. See [the release notes](docs/release-notes/0.2.0.md).
 > Earlier releases: see [all the releases on GitHub](https://github.com/27escape/task-router-obsidian/releases).
 
 ```markdown
