@@ -5,11 +5,11 @@ fictional names only.
 
 ## Now
 
-- **The task tag never routes** (16 Dec, Kevin agreed, in 0.2.1): `taskTagOf` / `isTaskTag` in `src/core/tags.js`,
+- **The task tag never routes** (16 Dec, Kevin agreed, not released: draft notes 0.2.2): `taskTagOf` / `isTaskTag` in `src/core/tags.js`,
   used by `planNote` whichever rules are used (before, only with TaskRouter's own rules); nested tags too; a note
   claiming it is listed in the problems panel. README, spec 3 and 9, release notes.
 
-- **Settings page reworked** (16 Dec, not released, in 0.2.1): Kevin found adding a folder redrew the whole page and
+- **Settings page reworked** (16 Dec, released in 0.2.1): Kevin found adding a folder redrew the whole page and
   jumped to the top. Reviewed against Obsidian's guidelines and its own Excluded files setting; now built once and
   changed in place, lists in windows (Excluded folders → Manage, `folders.js`; Status to checkbox → Edit,
   `status-map.js`), new order, one-line descriptions. `test/settings.test.mjs` builds the page and windows against a
