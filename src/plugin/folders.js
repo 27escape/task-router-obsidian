@@ -61,6 +61,20 @@ class FolderSuggest extends (TrSuggestBase || class {}) {
   }
 }
 
+/**
+ * One row of a list in a window: the name, an optional note, room for a control, and a remove button. Plain markup of
+ * our own rather than Setting rows, whose spacing Obsidian and themes set (the first row differs). → the row element.
+ */
+function listRow(listEl, name, note, removeLabel, onRemove) {
+  const row = listEl.createDiv('task-router-row');
+  const label = row.createDiv('task-router-row-name');
+  label.createSpan({ text: name });
+  if (note) label.createSpan({ cls: 'task-router-row-note', text: ` (${note})` });
+  row.controlEl = row.createDiv('task-router-row-control');
+  new ExtraButtonComponent(row).setIcon('x').setTooltip(removeLabel).onClick(onRemove);
+  return row;
+}
+
 /** The excluded folders in a few words: "2 folders: Templates, 4.Archive". */
 function foldersSummary(list) {
   if (!list.length) return 'None.';
@@ -109,7 +123,16 @@ class FolderModal extends Modal {
     this.msgEl = el.createEl('p', { cls: 'setting-item-description task-router-folder-msg' });
     this.listEl = el.createDiv('task-router-folder-list');
     this.drawList();
-    // the box is not focused on open: focus opens the suggestions, which would cover the list (Kevin, 16 Dec)
+    // Obsidian focuses the first box in a window once it has opened, and focus opens the suggestions over the list
+    // (Kevin, 16 Dec): take the focus off it, so the suggestions open only when the box is clicked or typed in
+    window.setTimeout(() => this.unfocus(), 0);
+    window.setTimeout(() => this.unfocus(), 50);
+  }
+
+  unfocus() {
+    if (!this.input) return;
+    if (document.activeElement === this.input.inputEl) this.input.inputEl.blur();
+    if (this.suggest && this.suggest.close) this.suggest.close();
   }
 
   /** A line under the box: what just happened, or why nothing did. */
@@ -153,11 +176,7 @@ class FolderModal extends Modal {
       list.createEl('p', { cls: 'setting-item-description', text: 'No folders excluded.' });
       return;
     }
-    for (const f of s.excluded) {
-      const row = new Setting(list).setName(f).setClass('task-router-folder');
-      if (!isFolder(this.app, f)) row.setDesc('Not in this vault (renamed or deleted?).');
-      row.addExtraButton((b) => b.setIcon('x').setTooltip(`Remove ${f}`).onClick(() => this.remove(f)));
-    }
+    for (const f of s.excluded) listRow(list, f, isFolder(this.app, f) ? '' : 'not in this vault', `Remove ${f}`, () => this.remove(f));
   }
 
   onClose() {

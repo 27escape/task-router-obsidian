@@ -102,6 +102,40 @@ class PluginSettingTab {
   }
 }
 
+class ExtraButtonComponent {
+  constructor(parent) {
+    parent.children.push(this);
+  }
+  setIcon() {
+    return this;
+  }
+  setTooltip() {
+    return this;
+  }
+  onClick(fn) {
+    this.click = fn;
+    return this;
+  }
+}
+class DropdownComponent {
+  constructor(parent) {
+    this.options = [];
+    parent.children.push(this);
+  }
+  addOption(v) {
+    this.options.push(v);
+    return this;
+  }
+  setValue(v) {
+    this.value = v;
+    return this;
+  }
+  onChange(fn) {
+    this.change = fn;
+    return this;
+  }
+}
+
 class Modal {
   constructor(app) {
     this.app = app;
@@ -122,7 +156,7 @@ async function page(data = LIVE) {
   settings.length = 0;
   const app = makeApp({ 'Templates/T.md': '', 'Projects/P.md': '' });
   for (const f of ['Templates', 'Projects', 'Projects/Contoso']) app.vault.folders.add(f);
-  const plugin = await loadPlugin(app, { ...data }, { Setting, PluginSettingTab, Modal });
+  const plugin = await loadPlugin(app, { ...data }, { Setting, PluginSettingTab, Modal, ExtraButtonComponent, DropdownComponent });
   const tab = plugin.settingTab;
   await tab.display();
   return { app, plugin, tab };
@@ -144,6 +178,7 @@ test('excluded folders: Manage opens a window; adding and removing change the wi
   const modal = app.modals.at(-1);
   await modal.add('Projects/');
   assert.deepEqual([...plugin.settings.excluded], ['Templates', 'Projects']);
+  assert.equal(modal.listEl.children.length, 2, 'one row each, drawn as our own rows');
   assert.match(modal.msgEl.text, /Projects added/);
   assert.match(row.desc, /2 folders: Templates, Projects\./);
   await modal.add('Projects/Contoso');
@@ -185,6 +220,8 @@ test('status to checkbox: Edit opens a window; add, change, remove and back to t
   await modal.add({ getValue: () => ' Review ', setValue() {} }, '?');
   assert.match(plugin.settings.statusMap, /review: \[\?\]$/);
   assert.match(row.desc, /9 statuses/);
+  assert.equal(modal.listEl.children.length, 9);
+  assert.ok(modal.listEl.children.every((r) => r.controlEl.children.some((c) => c instanceof DropdownComponent)), 'each row has its checkbox drop-down');
   await modal.add({ getValue: () => 'done', setValue() {} }, '!');
   assert.match(modal.msgEl.text, /already in the list/);
   const review = modal.rows.find((r) => r.status === 'review');

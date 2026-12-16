@@ -68,25 +68,27 @@
 .task-router-folder-msg:empty {
   display: none;
 }
-/* the list: every row the same height and spacing (Obsidian's first row has none on top, so set them all) */
+/* the list: our own rows (folders.js listRow), every one the same height and spacing */
 .task-router-folder-list {
   max-height: 50vh;
   overflow-y: auto;
   border-top: 1px solid var(--background-modifier-border);
 }
-.task-router-folder-list .setting-item,
-.task-router-folder-list .setting-item:first-child {
-  padding: var(--size-4-1) 0;
-  margin: 0;
-  min-height: 0;
+.task-router-row {
+  display: flex;
   align-items: center;
-  border-top: 1px solid var(--background-modifier-border);
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
 }
-.task-router-folder-list .setting-item:first-child {
-  border-top: none;
+.task-router-row-name {
+  flex: 1;
+  overflow-wrap: anywhere;
 }
-.task-router-folder-list .setting-item-info,
-.task-router-folder-list .setting-item-name {
-  padding: 0;
-  margin: 0;
+.task-router-row-note {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.task-router-row-control:empty {
+  display: none;
 }

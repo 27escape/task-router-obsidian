@@ -105,19 +105,11 @@ class StatusMapModal extends Modal {
       return;
     }
     for (const r of this.rows) {
-      new Setting(list)
-        .setName(r.status)
-        .setClass('task-router-folder')
-        .addDropdown((d) => checkboxDropdown(d, r.c, async (v) => ((r.c = v), this.save(`${r.status} → [${v}].`))))
-        .addExtraButton((b) =>
-          b
-            .setIcon('x')
-            .setTooltip(`Remove ${r.status}`)
-            .onClick(async () => {
-              this.rows = this.rows.filter((x) => x !== r);
-              await this.save(`${r.status} removed.`);
-            }),
-        );
+      const row = listRow(list, r.status, '', `Remove ${r.status}`, async () => {
+        this.rows = this.rows.filter((x) => x !== r);
+        await this.save(`${r.status} removed.`);
+      });
+      checkboxDropdown(new DropdownComponent(row.controlEl), r.c, async (v) => ((r.c = v), this.save(`${r.status} → [${v}].`)));
     }
   }
 
