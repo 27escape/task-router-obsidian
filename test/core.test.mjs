@@ -190,3 +190,15 @@ test('parseTaskLine', () => {
   assert.equal(C.parseTaskLine('-[ ] x'), null);
   assert.equal(C.parseTaskLine('- [ ]x'), null);
 });
+
+test('the task tag, and tags under it, never route, whichever rules are used; a plain-text Tasks filter is not a tag', () => {
+  const r = routesOf([{ path: 'Todo.md', value: ['task', 'task/work', 'todo'] }]);
+  const tasks = { taskTag: '#task', fromTasks: true };
+  assert.equal(plan('- [ ] Call Sam #task', tasks, r).moves.length, 0, 'Tasks rules: #task is not a route');
+  assert.equal(plan('- [ ] Call Sam #task/work', tasks, r).moves.length, 0, 'nested under it: not a route either');
+  assert.equal(plan('- [ ] Call Sam #task', TASK, r).moves.length, 0, 'our own rules: the same');
+  assert.equal(plan('- [ ] Call Sam #task #todo', tasks, r).moves[0].target, 'Todo.md', 'another tag in the same note still routes');
+  assert.equal(plan('- [ ] Call Sam #task #todo', tasks, r).ambiguous.length, 0, 'the task tag does not make it ambiguous');
+  const text = { taskTag: 'TODO', fromTasks: true };
+  assert.equal(plan('- [ ] TODO Call Sam #todo', text, r).moves[0].target, 'Todo.md', 'a plain-text filter leaves #todo free to route');
+});

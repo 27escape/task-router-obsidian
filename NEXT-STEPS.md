@@ -3,13 +3,11 @@
 Kept in the repository so a session on any computer can pick up. Newest first. Examples use the sample vault's
 fictional names only.
 
-## Next
-
-- **The task tag as a route** (16 Dec, raised with Kevin, not yet agreed): with TaskRouter's own rules the task tag is
-  never a route tag, but with the Tasks plugin's rules (`fromTasks`, `src/core/plan.js`) it can be, so
-  `taskrouter: task` would route every task. Proposed: never treat the task tag as a route, whichever rules are used.
-
 ## Now
+
+- **The task tag never routes** (16 Dec, Kevin agreed, in 0.2.1): `taskTagOf` / `isTaskTag` in `src/core/tags.js`,
+  used by `planNote` whichever rules are used (before, only with TaskRouter's own rules); nested tags too; a note
+  claiming it is listed in the problems panel. README, spec 3 and 9, release notes.
 
 - **Settings page reworked** (16 Dec, not released, in 0.2.1): Kevin found adding a folder redrew the whole page and
   jumped to the top. Reviewed against Obsidian's guidelines and its own Excluded files setting; now built once and

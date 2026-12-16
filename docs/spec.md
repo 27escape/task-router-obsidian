@@ -38,6 +38,7 @@ and Acme Widgets.md (which has `taskrouter: acme`) has, under ## Tasks:
 - Matching **ignores case**, as Obsidian does for tags. Messages show the value as written.
 - **Exact match only.** `#acme/infra` routes only if some note claims `acme/infra`; it never falls back to `acme`.
 - **A tag routes only if a note claims it.** Any other tag is ordinary and is never flagged.
+- **The task tag never routes** (0.2.1), nor any tag nested under it (`#task/work`), whichever task rules are used: every task carries it, so claiming it would route every task. With the Tasks plugin's rules this applies when its global filter is a single tag; a plain-text filter (`TODO`) is not a tag. A note that claims the task tag is listed in the problems panel, and its other route tags still work.
 - **Each tag may be claimed by one note only.** A tag claimed by two or more notes is a *clash* (section 9): that tag stops routing; other tags, including others in the same notes' lists, carry on.
 - The list of routes is built from Obsidian's note index after the start-up pause and kept up to date from its change, rename and delete events. It never re-reads every note.
 
@@ -143,6 +144,7 @@ Once moved, the stub and the task belong to the user. TaskRouter never goes back
 
 - **Notice when a clash appears**, once per clash: "#globex is claimed by Globex and Acme Widgets, so tasks tagged #globex won't move until only one note claims it." When it clears: "#globex now routes to Globex".
 - **Problems panel** (a side-panel view, works on mobile) lists:
+  - notes that claim the task tag (ignored as a route, section 3)
   - tags claimed by more than one note, each note as a link
   - tasks with two or more route tags, each linking to the line
   - `taskrouter` values that can't be read (a number, a nested list, an empty entry)

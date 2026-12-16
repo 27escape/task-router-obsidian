@@ -32,6 +32,7 @@ Works on desktop and mobile, and with the [Tasks](https://github.com/obsidian-ta
 
 - **A real task:** a checkbox line (any status: to do, done, cancelled, custom) carrying the task tag — the Tasks plugin's global filter, or TaskRouter's own setting. No task tag means every checkbox counts.
 - **One route tag:** exactly one tag on the task line that some note claims. `#acme` matches `acme`; `acme` as plain text, `#acme-old`, `#acmeX` and `#acme/infra` don't. A task with two route tags doesn't move (it's listed in the problems panel).
+- **Never the task tag:** a note can't claim the task tag (`#task`), or a tag under it such as `#task/work`, as a route: every task carries it. A note that tries is listed in the problems panel; its other tags still route.
 - **One note per tag:** if two notes claim the same tag, that tag stops routing until only one does; you get a Notice, and the problems panel lists both notes. Other tags carry on.
 - **Not read:** the properties block, code blocks, inline code, comments, and excluded folders (your templates folder is excluded on install). Tasks in callouts are routed.
 
@@ -73,7 +74,7 @@ Every device routes the tasks typed on it. Tasks that arrive by sync are left fo
 |---|---|
 | Route tasks in this note now | Moves the note's tasks without waiting (not the one under the cursor). |
 | Route tasks in the whole vault | Lists every task that would move, then moves them when you confirm. |
-| Show problems | Clashing tags, tasks with two route tags, unreadable `taskrouter` values, failed moves. |
+| Show problems | Clashing tags, tasks with two route tags, notes claiming the task tag, unreadable `taskrouter` values, failed moves. |
 | Show move log | The last 500 moves (and previews). |
 | Undo last move | Puts the last moved task back, if neither note has been edited since. |
 | Make this device the primary router | See *Devices*. |

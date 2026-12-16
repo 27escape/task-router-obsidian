@@ -21,8 +21,8 @@ function planNote(text, ctx) {
     const occurrence = seen.get(key) || 0;
     seen.set(key, occurrence + 1);
     if (!hasTaskTag(t.body, ctx.rules)) continue;
-    const taskTag = ctx.rules && !ctx.rules.fromTasks ? normTag(ctx.rules.taskTag) : '';
-    const claimed = lineTags(t.body).filter((tag) => tag !== taskTag && ctx.claims.has(tag));
+    const taskTag = taskTagOf(ctx.rules); // never a route, whichever rules are used (spec 3)
+    const claimed = lineTags(t.body).filter((tag) => !isTaskTag(tag, taskTag) && ctx.claims.has(tag));
     if (claimed.length === 0) continue;
     const end = childEnd(lines, i);
     if (claimed.length > 1) {

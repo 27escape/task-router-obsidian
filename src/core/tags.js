@@ -40,6 +40,21 @@ function hasTaskTag(line, rules) {
 }
 
 /**
+ * The task tag as a tag (no "#", lower case), or '' when there is none: our own setting, or the Tasks plugin's global
+ * filter when that is a single tag (a filter of plain text such as "TODO" isn't a tag). The task tag, and any tag
+ * nested under it, is never a route (spec 3): every task carries it, so claiming it would route every task.
+ */
+function taskTagOf(rules) {
+  const f = String((rules && rules.taskTag) || '').trim();
+  if (!f) return '';
+  if (rules.fromTasks && !/^#[^\s#]+$/.test(f)) return '';
+  return normTag(f);
+}
+
+/** Is this tag the task tag, or one nested under it (#task/work)? */
+const isTaskTag = (tag, taskTag) => !!taskTag && (tag === taskTag || tag.startsWith(taskTag + '/'));
+
+/**
  * Build the routes from the notes' `taskrouter` values.
  * entries: [{ path, value }] (value: whatever the property holds; notes without it can be left out).
  * → { routes: Map(tag → path) of usable routes, claims: Map(tag → [paths]) of every claim,

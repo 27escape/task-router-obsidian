@@ -195,3 +195,15 @@ test('a folder already excluded, or inside one, is recognised (the settings page
   assert.equal(plugin.coveringFolder('/4.Archived/'), '');
   assert.equal(plugin.coveringFolder('2.Resources'), '');
 });
+
+test('a note that claims the task tag is listed as a problem, and its tag does not route', async () => {
+  const { app, plugin, text } = await start({ 'Todo.md': '---\ntaskrouter: [task, todo]\n---\n', 'N.md': '' });
+  const g = plugin.problems().find((x) => x.kind === 'tasktag');
+  assert.equal(g.items.length, 1);
+  assert.match(g.items[0].text, /Todo claims #task/);
+  const ed = app.workspace.open('N.md');
+  await new Promise((r) => setTimeout(r, 0));
+  ed.type('- [ ] Plain task #task\n');
+  await settle(plugin);
+  assert.equal(text('N.md'), '- [ ] Plain task #task\n');
+});

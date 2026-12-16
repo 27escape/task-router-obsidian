@@ -1,5 +1,5 @@
 /* ---- The problems panel and the status bar item (spec 9) --------------------------------------------------------
- * Lists: tags claimed by more than one note; tasks with two or more route tags; taskrouter values that can't be
+ * Lists: notes that claim the task tag (ignored as a route); tags claimed by more than one note; tasks with two or more route tags; taskrouter values that can't be
  * read; moves that failed; task rules that can't be used. On desktop a status bar item shows how many there are;
  * mobile has no status bar, so there it's the Notices, the ribbon icon and the "Show problems" command. */
 
@@ -10,6 +10,9 @@ Object.assign(TaskRouterPlugin.prototype, {
   problems() {
     const out = [];
     if (this.rules && this.rules.problem) out.push({ kind: 'rules', title: 'Task rules', items: [{ text: this.rules.problem }] });
+    const taskTag = this.rules ? taskTagOf(this.rules.current()) : '';
+    const own = [...this.routes.claims].filter(([t]) => isTaskTag(t, taskTag)).map(([t, ps]) => ps.map((p) => ({ text: `${noteName(p)} claims #${t}, which marks every task, so it is ignored as a route`, path: p })));
+    if (own.length) out.push({ kind: 'tasktag', title: 'Notes that claim the task tag (ignored)', items: own.flat() });
     const clash = [...this.routes.clashes].map(([t, ps]) => ps.map((p) => ({ text: `#${t} — claimed by ${noteName(p)}`, path: p })));
     if (clash.length) out.push({ kind: 'clash', title: 'Tags claimed by more than one note (these tags don’t move)', items: clash.flat() });
     const amb = [];
