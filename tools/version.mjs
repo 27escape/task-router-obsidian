@@ -2,12 +2,15 @@
 // after you reload it. <next> is the newest drafted release note newer than the last release tag (else that tag's
 // next patch); N is the number of commits since that tag. tools/release.sh and the release workflow build with
 // --release, which keeps the manifest's X.Y.Z. Only the built files carry a beta; the repository's manifest never does.
+// A build of the release commit itself (no commits since the tag, no uncommitted changes in src/) is that release:
+// numbering it as the next version's beta.0 made the same code look newer than the release.
 // Used by tools/build.mjs; tested in test/release-notes.test.mjs. (The same as Neon Work's.)
 import { execFileSync } from 'node:child_process'; // build tool only, never in the plugin
 import { cmpVersion } from './release-notes.mjs';
 
-/** { lastTag, notes: ['X.Y.Z', …], commits, manifest } → 'X.Y.Z-beta.N'. */
-export function betaVersion({ lastTag, notes, commits, manifest }) {
+/** { lastTag, notes: ['X.Y.Z', …], commits, manifest, dirty } → 'X.Y.Z-beta.N', or the release itself (see above). */
+export function betaVersion({ lastTag, notes, commits, manifest, dirty = false }) {
+  if (lastTag && !commits && !dirty && lastTag === manifest) return lastTag;
   let next = '';
   if (lastTag) {
     const drafts = notes.filter((v) => cmpVersion(v, lastTag) > 0).sort((a, b) => cmpVersion(b, a));
@@ -26,8 +29,9 @@ export function gitInfo() {
   try {
     const lastTag = git('tag', '--list').split('\n').filter((t) => /^\d+\.\d+\.\d+$/.test(t)).sort((a, b) => cmpVersion(b, a))[0] || '';
     const commits = parseInt(lastTag ? git('rev-list', '--count', `${lastTag}..HEAD`) : git('rev-list', '--count', 'HEAD'), 10) || 0;
-    return { lastTag, commits };
+    const dirty = git('status', '--porcelain', '--', 'src') !== '';
+    return { lastTag, commits, dirty };
   } catch {
-    return { lastTag: '', commits: 0 };
+    return { lastTag: '', commits: 0, dirty: true };
   }
 }

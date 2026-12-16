@@ -18,6 +18,8 @@ test('a development build is the next drafted release (else the next patch), bet
   assert.equal(betaVersion({ lastTag: '0.1.2', notes: ['0.1.1', '0.1.2', '0.2.0'], commits: 4, manifest: '0.1.2' }), '0.2.0-beta.4');
   assert.equal(betaVersion({ lastTag: '0.1.2', notes: ['0.1.2'], commits: 1, manifest: '0.1.2' }), '0.1.3-beta.1');
   assert.equal(betaVersion({ lastTag: '', notes: [], commits: 9, manifest: '0.1.0' }), '0.1.0-beta.9');
+  assert.equal(betaVersion({ lastTag: '0.2.2', notes: ['0.2.2'], commits: 0, manifest: '0.2.2' }), '0.2.2', 'the release commit itself: the release');
+  assert.equal(betaVersion({ lastTag: '0.2.2', notes: ['0.2.2'], commits: 0, manifest: '0.2.2', dirty: true }), '0.2.3-beta.0', 'with uncommitted changes: a beta');
 });
 
 test('release notes: newest first, titles dropped, relative links to GitHub at the tag', () => {
