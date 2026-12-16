@@ -3,6 +3,12 @@
 Kept in the repository so a session on any computer can pick up. Newest first. Examples use the sample vault's
 fictional names only.
 
+## Next
+
+- **The task tag as a route** (16 Dec, raised with Kevin, not yet agreed): with TaskRouter's own rules the task tag is
+  never a route tag, but with the Tasks plugin's rules (`fromTasks`, `src/core/plan.js`) it can be, so
+  `taskrouter: task` would route every task. Proposed: never treat the task tag as a route, whichever rules are used.
+
 ## Now
 
 - **Settings page reworked** (16 Dec, not released, in 0.2.1): Kevin found adding a folder redrew the whole page and
