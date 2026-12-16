@@ -34,18 +34,19 @@ const TrSuggestBase = typeof AbstractInputSuggest === 'function' ? AbstractInput
 
 /** Folder suggestions for a text box: onPick(path) when one is chosen. */
 class FolderSuggest extends (TrSuggestBase || class {}) {
-  constructor(app, inputEl, onPick) {
+  constructor(app, inputEl, onPick, skip) {
     super(app, inputEl);
     this.app = app;
     this.inputEl = inputEl;
     this.onPick = onPick;
+    this.skip = skip || (() => false); // folders not to offer (already excluded)
   }
 
   getSuggestions(q) {
     const t = String(q || '').trim().toLowerCase();
     return this.app.vault
       .getAllLoadedFiles()
-      .filter((f) => typeof TFolder === 'function' && f instanceof TFolder && f.path !== '/' && f.path.toLowerCase().includes(t))
+      .filter((f) => typeof TFolder === 'function' && f instanceof TFolder && f.path !== '/' && f.path.toLowerCase().includes(t) && !this.skip(f.path))
       .sort((a, b) => a.path.length - b.path.length || a.path.localeCompare(b.path))
       .slice(0, 50);
   }
@@ -96,7 +97,7 @@ class FolderModal extends Modal {
     addRow.addText((t) => {
       this.input = t;
       t.setPlaceholder('Start typing a folder…');
-      if (TrSuggestBase) new FolderSuggest(this.app, t.inputEl, (p) => this.add(p));
+      if (TrSuggestBase) this.suggest = new FolderSuggest(this.app, t.inputEl, (p) => this.add(p), (p) => !!coveringFolder(this.plugin.settings.excluded, p));
       t.inputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -108,7 +109,7 @@ class FolderModal extends Modal {
     this.msgEl = el.createEl('p', { cls: 'setting-item-description task-router-folder-msg' });
     this.listEl = el.createDiv('task-router-folder-list');
     this.drawList();
-    window.setTimeout(() => this.input && this.input.inputEl.focus(), 0);
+    // the box is not focused on open: focus opens the suggestions, which would cover the list (Kevin, 16 Dec)
   }
 
   /** A line under the box: what just happened, or why nothing did. */

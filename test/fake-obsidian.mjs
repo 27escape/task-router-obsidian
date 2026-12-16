@@ -86,6 +86,7 @@ export function makeApp(notes = {}) {
   const tf = (p) => vault.tfiles.get(p) || (vault.tfiles.set(p, new TFile(p)), vault.tfiles.get(p));
   vault.folders = new Set(); // folder paths, for tests that need them
   vault.getAbstractFileByPath = (p) => (vault.files.has(p) ? tf(p) : vault.folders.has(p) ? new TFolder(p) : null);
+  vault.getAllLoadedFiles = () => [...vault.folders].map((p) => new TFolder(p));
   vault.getMarkdownFiles = () => [...vault.files.keys()].filter((p) => p.endsWith('.md')).map(tf);
   vault.read = async (f) => vault.files.get(f.path);
   vault.cachedRead = vault.read;

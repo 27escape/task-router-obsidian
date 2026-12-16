@@ -151,7 +151,9 @@ test('excluded folders: Manage opens a window; adding and removing change the wi
   await modal.add('Nowhere');
   assert.match(modal.msgEl.text, /no folder called "Nowhere"/);
   assert.ok(modal.msgEl.classes.has('mod-warning'));
+  assert.deepEqual(modal.suggest.getSuggestions('').map((f) => f.path), [], 'suggestions leave out excluded folders and the ones inside them');
   await modal.remove('Templates');
+  assert.deepEqual(modal.suggest.getSuggestions('').map((f) => f.path), ['Templates'], 'removed: offered again');
   assert.deepEqual([...plugin.settings.excluded], ['Projects']);
   assert.match(row.desc, /1 folder: Projects\./);
   assert.equal(tab.containerEl.emptied, emptied, 'the page was not redrawn');
