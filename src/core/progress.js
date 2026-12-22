@@ -1,5 +1,5 @@
 /* ---- A linked note's progress, shown beside a task's "->" link (pure; spec 16.7) -----------------------------------
- * From the note's progress property (setting, default "progress"): 60, "60%" or "3/5"; else, when counting is on,
+ * Beside every "-> [[link]]", on any line (a task or not). From the note's progress property (setting, default "progress"): 60, "60%" or "3/5"; else, when counting is on,
  * from the note's own checkboxes: done of all but cancelled, "4/7". Shown only, never written into a note. */
 
 /** A whole-number percentage, or '' when out of range. */
@@ -30,12 +30,31 @@ function checkboxProgress(chars) {
   return total ? `${done}/${total}` : '';
 }
 
-/** Where a task line's followed link ends (offset in the line), or -1: the progress goes just after it. */
-function followLinkEnd(line) {
-  const f = followLink(line);
-  if (!f) return -1;
+/**
+ * Every "-> [[link]]" on a line, task or not (the figure goes after each): [{ linkpath, end }], end being the offset
+ * in the line just after the link. Inline code and comments don't count.
+ */
+function arrowLinks(line) {
   const s = String(line);
-  const arrow = s.search(/->|→/);
-  const at = s.indexOf(f.link, arrow < 0 ? 0 : arrow);
-  return at < 0 ? -1 : at + f.link.length;
+  const plain = stripInline(s);
+  const re = new RegExp(TR_FOLLOW_ARROW.source, 'gu');
+  const out = [];
+  let from = 0;
+  for (const m of plain.matchAll(re)) {
+    let linkpath = m[2] !== undefined ? m[2] : m[3];
+    if (m[3] !== undefined) {
+      try {
+        linkpath = decodeURI(linkpath);
+      } catch {
+        /* keep it as written */
+      }
+    }
+    linkpath = String(linkpath).trim();
+    // the same link in the line as written (stripInline changes lengths, so look it up rather than use m.index)
+    const at = s.indexOf(m[1], from);
+    if (!linkpath || at < 0) continue;
+    from = at + m[1].length;
+    out.push({ linkpath, end: from });
+  }
+  return out;
 }

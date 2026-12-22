@@ -301,11 +301,11 @@ A status not in the map (e.g. `blocked`) leaves the task alone. Lines that can't
 *Bring tasks in this note up to date with their linked notes*: every task in the active note that follows a note gets the checkbox its status maps to, hand-set ones included. For catching up after switching the feature on, or after ticking by hand.
 
 ### 16.7 Progress beside the link (0.2.3)
-- Beside the followed link of a task (16.1) a small figure shows the linked note's progress. **Shown, never written** into the note: drawn by the editor (live preview and source mode) and in reading view, so the note's text never changes, nothing syncs and nothing clashes with typing. Every open editor redraws it when a note changes.
+- Beside **every** `-> [[link]]` (or `→`), on any line — a task, a plain list item, a heading, a paragraph; several on one line each get one — a small figure shows the linked note's progress. (Only task lines follow a note's status, 16.4: they have a checkbox to set.) Inline code and comments don't count. **Shown, never written** into the note: drawn by the editor (live preview and source mode) and in reading view, so the note's text never changes, nothing syncs and nothing clashes with typing. Every open editor redraws it when a note changes.
 - **From the note's progress property** (setting *Progress property*, default `progress`; a setting because a vault may already use the name): `60` or `60%` → **60%**, `3/5` → **3/5**; anything else is ignored.
 - **Else from its checkboxes** (setting *Count checkboxes*, on): done (`[x]`, `[X]`) of all but cancelled (`[-]`), e.g. **4/7**; no checkboxes, no figure.
 - Setting *Show progress beside the link*, on; it works whether or not the checkbox follows the status (16.4 *Off*).
-- Checks: the property (number, percentage, fraction, nonsense ignored); counting with a cancelled one; another property name; switched off; the figure placed straight after the followed link, not after a later link.
+- Checks: the property (number, percentage, fraction, nonsense ignored); counting with a cancelled one; another property name; switched off; a figure straight after each `->` link on a line, task or not, none for plain links or links in inline code.
 
 ### 16.6 Acceptance checks
 1. `-> [[A]] see [[B]]`: follows A only; a link not straight after the arrow, a link in inline code, or a line that isn't a task: follows nothing.

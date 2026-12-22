@@ -1,6 +1,6 @@
 /* ---- Progress beside a task's "->" link, shown not written (spec 16.7) ---------------------------------------------
- * In the editor (live preview and source mode) a small figure follows the link of a task that follows a note: the
- * note's progress property, or a count of its checkboxes. It is drawn by the editor, as Neon Work's plan marks are,
+ * In the editor (live preview and source mode) a small figure follows every "-> [[link]]", on any line, a task or not:
+ * the linked note's progress property, or a count of its checkboxes. It is drawn by the editor, as Neon Work's plan marks are,
  * so the note's text never changes: nothing to sync, nothing to clash with typing, always current. When a note
  * changes, every open editor redraws its figures. Reading view gets the same figure when the note is drawn. */
 
@@ -70,7 +70,6 @@ Object.assign(TaskRouterPlugin.prototype, {
             const info = typeof editorInfoField !== 'undefined' && editorInfoField ? view.state.field(editorInfoField, false) : null;
             const source = info && info.file ? info.file.path : '';
             if (!source) return;
-            const rules = plugin.rules.current();
             const out = [];
             const doc = view.state.doc;
             for (const { from, to } of view.visibleRanges) {
@@ -79,13 +78,11 @@ Object.assign(TaskRouterPlugin.prototype, {
                 pos = line.to + 1;
                 const text = line.text;
                 if (!text.includes('->') && !text.includes('→')) continue;
-                const t = parseTaskLine(text);
-                if (!t || !hasTaskTag(t.body, rules)) continue;
-                const f = followLink(text);
-                const end = f ? followLinkEnd(text) : -1;
-                if (end < 0) continue;
-                const fig = plugin.progressFor(plugin.resolveLink(f.linkpath, source));
-                if (fig) out.push(Decoration.widget({ widget: new ProgressWidget(fig), side: 1 }).range(line.from + end));
+                // every "-> [[link]]" on the line, a task or not (spec 16.7)
+                for (const l of arrowLinks(text)) {
+                  const fig = plugin.progressFor(plugin.resolveLink(l.linkpath, source));
+                  if (fig) out.push(Decoration.widget({ widget: new ProgressWidget(fig), side: 1 }).range(line.from + l.end));
+                }
               }
             }
             this.decorations = Decoration.set(out, true);
@@ -114,10 +111,10 @@ Object.assign(TaskRouterPlugin.prototype, {
     if (this.app.workspace.updateOptions) this.app.workspace.updateOptions();
   },
 
-  /** Reading view: the figure after a link that follows "->" in a task. */
+  /** Reading view: the figure after every link that follows "->", on any line. */
   progressInReading(el, ctx) {
     if (!this.settings.showProgress) return;
-    for (const a of el.querySelectorAll('li.task-list-item a.internal-link')) {
+    for (const a of el.querySelectorAll('a.internal-link')) {
       const prev = a.previousSibling;
       if (!prev || prev.nodeType !== 3 || !/(->|→)\s*$/.test(prev.textContent)) continue;
       const href = a.getAttribute('data-href') || a.getAttribute('href') || '';

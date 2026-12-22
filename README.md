@@ -63,7 +63,7 @@ Often a task's work lives in another note: a project or a research note. Put `->
 - A task you type with `[ ]` takes the note's current status. A task you tick by hand stays as you set it until the status next changes.
 - A note without a status (an ordinary note) never changes the task.
 - *Bring tasks in this note up to date with their linked notes* catches up a whole note.
-- **Progress beside the link:** a small figure after the link shows how far the linked note has got: its `progress` property (`60`, `60%` or `3/5`), or else its checkboxes counted (`4/7`, cancelled ones left out). It's shown, never written into your note, so it's always current. The property name is a setting, in case your notes already use `progress` for something else.
+- **Progress beside the link:** after every `-> [[link]]`, on any line (a task, a list item, a heading or plain text), a small figure shows how far the linked note has got: its `progress` property (`60`, `60%` or `3/5`), or else its checkboxes counted (`4/7`, cancelled ones left out). It's shown, never written into your note, so it's always current. The property name is a setting, in case your notes already use `progress` for something else.
 
 ## Devices
 

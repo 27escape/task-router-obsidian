@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from './load.mjs';
 import { makeApp, loadPlugin } from './fake-obsidian.mjs';
 
-const C = loadCore(['progressText', 'checkboxProgress', 'followLinkEnd']);
+const C = loadCore(['progressText', 'checkboxProgress', 'arrowLinks']);
 
 test('the progress property as shown: a number, a percentage or a fraction; anything else nothing', () => {
   assert.equal(C.progressText(60), '60%');
@@ -20,10 +20,13 @@ test('checkboxes counted: done of all but cancelled', () => {
   assert.equal(C.checkboxProgress([]), '');
 });
 
-test('the figure goes straight after the followed link', () => {
-  const l = '- [ ] Agree terms #task -> [[Globex renewal|the renewal]] see [[Contoso]]';
-  assert.equal(l.slice(0, C.followLinkEnd(l)), '- [ ] Agree terms #task -> [[Globex renewal|the renewal]]');
-  assert.equal(C.followLinkEnd('- [ ] No arrow [[Globex renewal]] #task'), -1);
+test('every -> link on any line gets a figure, straight after the link; inline code and plain links do not', () => {
+  const at = (l) => Array.from(C.arrowLinks(l), (x) => `${x.linkpath}|${l.slice(0, x.end)}`);
+  assert.deepEqual(at('- [ ] Agree terms #task -> [[Globex renewal|the renewal]] see [[Contoso]]'), ['Globex renewal|- [ ] Agree terms #task -> [[Globex renewal|the renewal]]']);
+  assert.deepEqual(at('Notes on pricing -> [[Contoso pricing]], then -> [[Globex renewal]]'), ['Contoso pricing|Notes on pricing -> [[Contoso pricing]]', 'Globex renewal|Notes on pricing -> [[Contoso pricing]], then -> [[Globex renewal]]']);
+  assert.deepEqual(at('## Pricing → [[Contoso pricing#Quotes]]'), ['Contoso pricing|## Pricing → [[Contoso pricing#Quotes]]']);
+  assert.deepEqual(at('`-> [[Contoso pricing]]` and [[Globex renewal]]'), []);
+  assert.deepEqual(at('see [the note](Research/Contoso%20pricing.md) -> [x](Research/Contoso%20pricing.md)').map((x) => x.split('|')[0]), ['Research/Contoso pricing.md']);
 });
 
 test('progressFor: the property first, else the note\'s checkboxes; off, nothing', async () => {
