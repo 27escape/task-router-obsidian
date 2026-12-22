@@ -5,6 +5,10 @@ fictional names only.
 
 ## Now
 
+- **Progress beside the link** (22 Dec, Kevin's idea, not released: draft notes 0.2.3): `src/core/progress.js`,
+  `src/plugin/progress.js`. Shown not written (an editor widget, as Neon Work's plan marks; reading view by a
+  post-processor), from the `progress` property (setting) or the note's checkboxes. Kevin to check how it looks.
+
 - **The task tag never routes** (16 Dec, Kevin agreed, not released: draft notes 0.2.2): `taskTagOf` / `isTaskTag` in `src/core/tags.js`,
   used by `planNote` whichever rules are used (before, only with TaskRouter's own rules); nested tags too; a note
   claiming it is listed in the problems panel. README, spec 3 and 9, release notes.

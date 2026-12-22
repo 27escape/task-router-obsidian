@@ -19,6 +19,9 @@ const TR_DEFAULTS = {
   follow: false, // tasks with "-> [[note]]" follow that note's status (spec 16)
   statusProperty: 'status',
   statusMap: TR_STATUS_MAP_DEFAULT,
+  showProgress: true, // a figure beside a "->" link: the note's progress, or its checkboxes counted (spec 16.7)
+  progressProperty: 'progress',
+  progressCount: true,
   notesSeen: '', // the last version whose release notes were opened (What's new, notes.js)
 };
 const TR_TIMES = [15, 30, 45, 60];
@@ -37,6 +40,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.failed = []; // { time, source, target, message }
     this.initWatch();
     this.initFollow();
+    this.initProgress();
 
     this.registerView(TR_PROBLEMS_VIEW, (leaf) => new ProblemsView(leaf, this));
     this.addSettingTab(new TaskRouterSettingTab(this.app, this));
@@ -55,6 +59,7 @@ class TaskRouterPlugin extends ObsidianPlugin {
     this.ready = false;
     if (this.readyTimer) window.clearTimeout(this.readyTimer);
     if (this.routesTimer) window.clearTimeout(this.routesTimer);
+    if (this.progressTimer) window.clearTimeout(this.progressTimer);
   }
 
   async loadSettings() {

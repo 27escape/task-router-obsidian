@@ -107,7 +107,12 @@ export function makeApp(notes = {}) {
   app.vault = vault;
 
   const mc = new Events();
-  mc.getFileCache = (f) => ({ frontmatter: frontmatter(vault.files.get(f.path)) });
+  // properties, and the checkboxes as Obsidian lists them (listItems with a task character)
+  mc.getFileCache = (f) => {
+    const text = String(vault.files.get(f.path) || '');
+    const listItems = [...text.matchAll(/^[ \t>]*(?:[-*+]|\d+[.)]) \[(.)\] /gm)].map((m) => ({ task: m[1] }));
+    return { frontmatter: frontmatter(text), listItems };
+  };
   // links: [[Name]] or [[Name|alias]] resolves to the note whose path or base name is Name
   mc.getFirstLinkpathDest = (lp) => {
     const paths = [...vault.files.keys()];
@@ -173,6 +178,8 @@ export async function loadPlugin(app, data = {}, extra = {}) {
       this.data = JSON.parse(JSON.stringify(d));
     }
     registerEvent() {}
+    registerMarkdownPostProcessor() {}
+    registerEditorExtension() {}
     registerInterval() {}
     registerDomEvent() {}
     registerView() {}

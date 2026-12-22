@@ -8,4 +8,4 @@
  * no system notifications. Notes are only changed to move a task or, when switched on, to set a task's checkbox
  * from its linked note's status, as described in docs/spec.md.
  */
-const { Plugin: ObsidianPlugin, Notice, ItemView, Modal, PluginSettingTab, Setting, Platform, TFile, moment, MarkdownRenderer, TFolder, AbstractInputSuggest, ExtraButtonComponent, DropdownComponent } = require('obsidian');
+const { Plugin: ObsidianPlugin, Notice, ItemView, Modal, PluginSettingTab, Setting, Platform, TFile, moment, MarkdownRenderer, TFolder, AbstractInputSuggest, ExtraButtonComponent, DropdownComponent, editorInfoField } = require('obsidian');

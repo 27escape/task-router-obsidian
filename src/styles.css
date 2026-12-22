@@ -92,3 +92,14 @@
 .task-router-row-control:empty {
   display: none;
 }
+
+/* Progress beside a "->" link (progress.js): shown, not written into the note */
+.task-router-progress {
+  margin-inline-start: var(--size-2-2);
+  padding: 0 var(--size-2-2);
+  border-radius: var(--radius-s);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}

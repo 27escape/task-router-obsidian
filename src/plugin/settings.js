@@ -103,6 +103,40 @@ class TaskRouterSettingTab extends PluginSettingTab {
     const map = statusMapSetting(el, plugin); // status-map.js
     shown(prop, s.follow);
     shown(map, s.follow);
+    new Setting(el)
+      .setName('Show progress beside the link')
+      .setDesc('Shown, not written into the note: the linked note’s progress, or its checkboxes counted.')
+      .addToggle((t) =>
+        t.setValue(s.showProgress).onChange(async (v) => {
+          s.showProgress = v;
+          await save();
+          shown(progProp, v);
+          shown(progCount, v);
+          plugin.progressRefresh();
+        }),
+      );
+    const progProp = new Setting(el)
+      .setName('Progress property')
+      .setDesc('A number, a percentage or a fraction, e.g. 60, 60% or 3/5.')
+      .addText((t) =>
+        t.setPlaceholder('progress').setValue(s.progressProperty).onChange(async (v) => {
+          s.progressProperty = v.trim() || 'progress';
+          await save();
+          plugin.progressRefresh();
+        }),
+      );
+    const progCount = new Setting(el)
+      .setName('Count checkboxes')
+      .setDesc('When a note has no progress property: its checkboxes done, e.g. 4/7.')
+      .addToggle((t) =>
+        t.setValue(s.progressCount).onChange(async (v) => {
+          s.progressCount = v;
+          await save();
+          plugin.progressRefresh();
+        }),
+      );
+    shown(progProp, s.showProgress);
+    shown(progCount, s.showProgress);
 
     // ---- devices
     new Setting(el).setName('Devices').setHeading();

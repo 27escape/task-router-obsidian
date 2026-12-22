@@ -1,5 +1,6 @@
 ---
 status: inprogress
+progress: 40%
 ---
 # Globex renewal
 
